@@ -10,44 +10,63 @@ class PdfService {
     required String studentName,
     required String educationLevel,
     required AcademicRecordModel record,
+    double? overallCgpa,
+    int semesterCount = 1,
   }) async {
     final pdf = pw.Document();
+    final subjectLines = record.subjectsSummary
+        .split('\n')
+        .where((line) => line.trim().isNotEmpty)
+        .toList();
 
     pdf.addPage(
-      pw.Page(
+      pw.MultiPage(
         pageFormat: PdfPageFormat.a4,
-        build: (context) => pw.Column(
-          crossAxisAlignment: pw.CrossAxisAlignment.start,
-          children: [
-            pw.Text(
-              'SDG 4 Quality Education - Student Academic Report',
-              style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
+        build: (context) => [
+          pw.Text(
+            'EduNest - Student Academic Report',
+            style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.Divider(),
+          pw.SizedBox(height: 10),
+          pw.Text('Student Name: $studentName'),
+          if (record.studentEmail != null && record.studentEmail!.isNotEmpty)
+            pw.Text('Student Email: ${record.studentEmail}'),
+          pw.Text('Education Level: $educationLevel'),
+          pw.Text('Semester: ${record.semester}'),
+          pw.Text('Date Generated: ${record.createdAt}'),
+          pw.SizedBox(height: 16),
+          pw.Text(
+            'Calculation Summary',
+            style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 8),
+          pw.Bullet(text: 'Total Subjects: ${record.totalSubjects}'),
+          pw.Bullet(text: 'Total Credit Hours: ${record.totalCredits}'),
+          pw.Bullet(
+            text: 'Semester GPA: ${record.calculatedGpa.toStringAsFixed(2)} / 4.00',
+          ),
+          if (overallCgpa != null)
+            pw.Bullet(
+              text:
+                  'Overall CGPA: ${overallCgpa.toStringAsFixed(2)} / 4.00 ($semesterCount saved semester(s))',
             ),
-            pw.Divider(),
-            pw.SizedBox(height: 12),
-            pw.Text('Student Name: $studentName'),
-            pw.Text('Education Level: $educationLevel'),
-            pw.Text('Semester: ${record.semester}'),
-            pw.Text('Date Generated: ${record.createdAt}'),
+          pw.Bullet(
+            text: 'Recommended Study Hours / Week: ${record.recommendedHours} hrs',
+          ),
+          pw.Bullet(
+            text: 'Scholarship / Aid Eligibility: ${record.eligibilityStatus}',
+          ),
+          if (subjectLines.isNotEmpty) ...[
             pw.SizedBox(height: 16),
             pw.Text(
-              'Calculation Summary',
+              'Subjects & Grades Breakdown',
               style: pw.TextStyle(fontSize: 14, fontWeight: pw.FontWeight.bold),
             ),
             pw.SizedBox(height: 8),
-            pw.Bullet(text: 'Total Subjects: ${record.totalSubjects}'),
-            pw.Bullet(text: 'Total Credit Hours: ${record.totalCredits}'),
-            pw.Bullet(
-              text: 'Calculated GPA: ${record.calculatedGpa.toStringAsFixed(2)}',
-            ),
-            pw.Bullet(
-              text: 'Recommended Study Hours / Week: ${record.recommendedHours} hrs',
-            ),
-            pw.Bullet(
-              text: 'Scholarship / Aid Eligibility: ${record.eligibilityStatus}',
-            ),
+            ...subjectLines.map((line) => pw.Bullet(text: line)),
           ],
-        ),
+        ],
       ),
     );
 
@@ -65,19 +84,27 @@ class PdfService {
         pageFormat: PdfPageFormat.a4,
         build: (context) => [
           pw.Text(
-            'Admin Summary Report - All Student Records',
+            'EduNest Admin Summary Report - All Student Records',
             style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 12),
           pw.TableHelper.fromTextArray(
-            headers: ['ID', 'Student', 'Semester', 'Subjects', 'GPA', 'Study Hrs', 'Status'],
+            headers: [
+              'ID',
+              'Student',
+              'Level',
+              'Semester',
+              'GPA',
+              'Study Hrs',
+              'Status',
+            ],
             data: records
                 .map(
                   (r) => [
                     '${r.recordId ?? '-'}',
                     r.studentName ?? 'Student #${r.studentId}',
+                    r.educationLevel ?? '-',
                     r.semester,
-                    '${r.totalSubjects}',
                     r.calculatedGpa.toStringAsFixed(2),
                     '${r.recommendedHours}',
                     r.eligibilityStatus,

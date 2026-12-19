@@ -6,12 +6,16 @@ class ResultScreen extends StatelessWidget {
   final String studentName;
   final String educationLevel;
   final AcademicRecordModel record;
+  final double? overallCgpa;
+  final int semesterCount;
 
   const ResultScreen({
     super.key,
     required this.studentName,
     required this.educationLevel,
     required this.record,
+    this.overallCgpa,
+    this.semesterCount = 1,
   });
 
   String _getRecommendation(double gpa) {
@@ -46,6 +50,8 @@ class ResultScreen extends StatelessWidget {
         studentName: studentName,
         educationLevel: educationLevel,
         record: record,
+        overallCgpa: overallCgpa,
+        semesterCount: semesterCount,
       );
     } catch (e) {
       if (!context.mounted) return;
@@ -62,6 +68,10 @@ class ResultScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final statusBg = _statusBackground(record.calculatedGpa);
     final statusText = _statusTextColor(record.calculatedGpa);
+    final subjectLines = record.subjectsSummary
+        .split('\n')
+        .where((line) => line.trim().isNotEmpty)
+        .toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -90,7 +100,7 @@ class ResultScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'CALCULATED GPA',
+                  'SEMESTER GPA',
                   style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
@@ -102,6 +112,16 @@ class ResultScreen extends StatelessWidget {
                     color: statusText,
                   ),
                 ),
+                if (overallCgpa != null) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    'Overall CGPA: ${overallCgpa!.toStringAsFixed(2)} ($semesterCount saved semester(s))',
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 10),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -195,6 +215,50 @@ class ResultScreen extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
+          // Subjects & Grades Breakdown Box
+          if (subjectLines.isNotEmpty) ...[
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(color: const Color(0xFF333333), width: 1.2),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Subjects & Grades Breakdown',
+                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 8),
+                  ...subjectLines.map(
+                    (line) => Padding(
+                      padding: const EdgeInsets.only(bottom: 5),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.check_box_outlined,
+                            size: 16,
+                            color: Color(0xFF2C4A6E),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              line,
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+          ],
+
           // Study Recommendation Box
           Container(
             padding: const EdgeInsets.all(14),
@@ -225,7 +289,7 @@ class ResultScreen extends StatelessWidget {
           ),
           const SizedBox(height: 18),
 
-          // Advanced Feature: Export PDF
+          // Export PDF Button
           SizedBox(
             width: double.infinity,
             height: 46,
@@ -263,7 +327,7 @@ class ResultScreen extends StatelessWidget {
                 ),
               ),
               child: const Text(
-                'New Calculation',
+                'Back to Calculator',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),

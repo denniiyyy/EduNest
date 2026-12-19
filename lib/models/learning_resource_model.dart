@@ -5,6 +5,7 @@ class LearningResourceModel {
   final String author;
   final String category;
   final String description;
+  final String resourceUrl;
   final String createdAt;
 
   LearningResourceModel({
@@ -14,6 +15,7 @@ class LearningResourceModel {
     required this.author,
     required this.category,
     required this.description,
+    this.resourceUrl = '',
     required this.createdAt,
   });
 
@@ -25,6 +27,7 @@ class LearningResourceModel {
       'author': author,
       'category': category,
       'description': description,
+      'resource_url': resourceUrl,
       'created_at': createdAt,
     };
   }
@@ -37,6 +40,7 @@ class LearningResourceModel {
       author: map['author'],
       category: map['category'],
       description: map['description'],
+      resourceUrl: (map['resource_url'] as String?) ?? '',
       createdAt: map['created_at'],
     );
   }

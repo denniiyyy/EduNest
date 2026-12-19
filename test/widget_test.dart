@@ -4,12 +4,16 @@ import 'package:edureach_app/screens/result_screen.dart';
 import 'package:edureach_app/models/academic_record_model.dart';
 
 void main() {
-  testWidgets('ResultScreen renders GPA, credits, and Export PDF button',
+  testWidgets('ResultScreen renders GPA, CGPA, subjects, and Export PDF button',
       (WidgetTester tester) async {
     final sampleRecord = AcademicRecordModel(
       recordId: 1,
       studentId: 1,
       studentName: 'Ali Bin Ahmad',
+      studentEmail: 'ali@s.unikl.edu.my',
+      educationLevel: 'Degree',
+      semester: 'Semester 2',
+      subjectsSummary: 'Mobile Computing | 3 Cr | A (4.00)',
       totalSubjects: 5,
       totalCredits: 15,
       calculatedGpa: 3.65,
@@ -24,13 +28,20 @@ void main() {
           studentName: 'Ali Bin Ahmad',
           educationLevel: 'Degree',
           record: sampleRecord,
+          overallCgpa: 3.58,
+          semesterCount: 2,
         ),
       ),
     );
 
     expect(find.text('3.65 / 4.00'), findsOneWidget);
+    expect(find.text('Overall CGPA: 3.58 (2 saved semester(s))'), findsOneWidget);
+    expect(find.text('Mobile Computing | 3 Cr | A (4.00)'), findsOneWidget);
     expect(find.text('15 Credits'), findsOneWidget);
     expect(find.text('30 hrs / wk'), findsOneWidget);
+
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pump();
     expect(find.text('Export Report as PDF'), findsOneWidget);
   });
 }

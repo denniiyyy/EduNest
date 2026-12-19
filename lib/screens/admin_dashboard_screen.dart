@@ -23,6 +23,8 @@ class AdminDashboardScreen extends StatefulWidget {
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   int _activeTab = 0; // 0 = Student Records, 1 = Learning Resources
   bool _isLoading = true;
+  final TextEditingController _recordSearchController = TextEditingController();
+  String _searchQuery = '';
 
   List<AcademicRecordModel> _records = [];
   List<LearningResourceModel> _resources = [];
@@ -31,6 +33,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   void initState() {
     super.initState();
     _loadAllData();
+  }
+
+  @override
+  void dispose() {
+    _recordSearchController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadAllData() async {
@@ -45,6 +53,21 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     });
   }
 
+  List<AcademicRecordModel> get _filteredRecords {
+    final q = _searchQuery.trim().toLowerCase();
+    if (q.isEmpty) return _records;
+    return _records.where((r) {
+      final name = (r.studentName ?? '').toLowerCase();
+      final email = (r.studentEmail ?? '').toLowerCase();
+      final sem = r.semester.toLowerCase();
+      final level = (r.educationLevel ?? '').toLowerCase();
+      return name.contains(q) ||
+          email.contains(q) ||
+          sem.contains(q) ||
+          level.contains(q);
+    }).toList();
+  }
+
   Future<void> _exportSummaryPdf() async {
     if (_records.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -56,7 +79,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       return;
     }
     try {
-      await PdfService.exportAdminSummaryPdf(_records);
+      await PdfService.exportAdminSummaryPdf(_filteredRecords);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -119,7 +142,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   const SizedBox(height: 10),
                   TextField(
                     controller: gpaController,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType:
+                        const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(
                       labelText: 'GPA (0.00 - 4.00)',
                       border: OutlineInputBorder(),
@@ -149,7 +173,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     const SizedBox(height: 8),
                     Text(
                       dialogError!,
-                      style: const TextStyle(color: Color(0xFFA61C1C), fontSize: 12),
+                      style:
+                          const TextStyle(color: Color(0xFFA61C1C), fontSize: 12),
                     ),
                   ],
                 ],
@@ -167,15 +192,21 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   final newStatus = statusController.text.trim();
 
                   if (newGpa == null || newGpa < 0 || newGpa > 4.0) {
-                    setDialogState(() => dialogError = 'GPA must be between 0.00 and 4.00.');
+                    setDialogState(
+                      () => dialogError = 'GPA must be between 0.00 and 4.00.',
+                    );
                     return;
                   }
                   if (newHours == null || newHours < 1) {
-                    setDialogState(() => dialogError = 'Study hours must be at least 1.');
+                    setDialogState(
+                      () => dialogError = 'Study hours must be at least 1.',
+                    );
                     return;
                   }
                   if (newStatus.isEmpty) {
-                    setDialogState(() => dialogError = 'Eligibility status cannot be empty.');
+                    setDialogState(
+                      () => dialogError = 'Eligibility status cannot be empty.',
+                    );
                     return;
                   }
 
@@ -183,7 +214,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     recordId: record.recordId,
                     studentId: record.studentId,
                     studentName: record.studentName,
+                    studentEmail: record.studentEmail,
+                    educationLevel: record.educationLevel,
                     semester: selectedSemester,
+                    subjectsSummary: record.subjectsSummary,
                     totalSubjects: record.totalSubjects,
                     totalCredits: record.totalCredits,
                     calculatedGpa: double.parse(newGpa.toStringAsFixed(2)),
@@ -226,7 +260,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       builder: (ctx) => AlertDialog(
         title: const Text('Delete Student Record'),
         content: Text(
-          'Are you sure you want to delete the record for "${record.studentName ?? 'Student #${record.studentId}'}"?',
+          'Are you sure you want to delete the record for "${record.studentName ?? 'Student #${record.studentId}'}" (${record.semester})?',
         ),
         actions: [
           TextButton(
@@ -262,9 +296,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   Future<void> _showResourceDialog({LearningResourceModel? existing}) async {
     final titleController = TextEditingController(text: existing?.title ?? '');
-    final authorController = TextEditingController(text: existing?.author ?? '');
-    final categoryController = TextEditingController(text: existing?.category ?? 'Study Tips');
-    final descController = TextEditingController(text: existing?.description ?? '');
+    final authorController =
+        TextEditingController(text: existing?.author ?? '');
+    final categoryController =
+        TextEditingController(text: existing?.category ?? 'Study Tips');
+    final descController =
+        TextEditingController(text: existing?.description ?? '');
     String? dialogError;
 
     try {
@@ -272,7 +309,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, setDialogState) => AlertDialog(
-            title: Text(existing == null ? 'Add Learning Resource' : 'Update Resource'),
+            title: Text(
+              existing == null ? 'Add Learning Resource' : 'Update Resource',
+            ),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -317,7 +356,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     const SizedBox(height: 8),
                     Text(
                       dialogError!,
-                      style: const TextStyle(color: Color(0xFFA61C1C), fontSize: 12),
+                      style:
+                          const TextStyle(color: Color(0xFFA61C1C), fontSize: 12),
                     ),
                   ],
                 ],
@@ -334,7 +374,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       authorController.text.trim().isEmpty ||
                       categoryController.text.trim().isEmpty ||
                       descController.text.trim().isEmpty) {
-                    setDialogState(() => dialogError = 'All fields are required.');
+                    setDialogState(
+                      () => dialogError = 'Title, Author, Category, and Description are required.',
+                    );
                     return;
                   }
 
@@ -358,6 +400,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         author: authorController.text.trim(),
                         category: categoryController.text.trim(),
                         description: descController.text.trim(),
+                        resourceUrl: existing.resourceUrl,
                         createdAt: existing.createdAt,
                       ),
                     );
@@ -432,7 +475,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     }
   }
 
-  // Search Open Library API and import selected book into SQLite
+  // Search Open Library API and import selected book (including its reader link) into SQLite
   Future<void> _showApiImportDialog() async {
     final queryController = TextEditingController(text: 'Networking');
     List<BookResource> apiBooks = [];
@@ -483,7 +526,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                   err = null;
                                 });
                                 try {
-                                  final results = await BookApiService.searchBooks(
+                                  final results =
+                                      await BookApiService.searchBooks(
                                     queryController.text,
                                     readableOnly: true,
                                   );
@@ -513,7 +557,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   if (err != null)
                     Text(
                       err!,
-                      style: const TextStyle(color: Color(0xFFA61C1C), fontSize: 12),
+                      style:
+                          const TextStyle(color: Color(0xFFA61C1C), fontSize: 12),
                     ),
                   Expanded(
                     child: searching
@@ -521,7 +566,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         : apiBooks.isEmpty
                             ? const Center(
                                 child: Text(
-                                  'Tap "Go" to fetch books from Open Library API.\nImported books appear in your Resources list (and User Info tab) where you can Edit or Delete them.',
+                                  'Tap "Go" to fetch books from Open Library API.\nImported books include an online reading link on the student Info tab.',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(fontSize: 12.5),
                                 ),
@@ -535,7 +580,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                         r.title.toLowerCase() ==
                                         book.title.toLowerCase(),
                                   );
-                                  final bool isAlreadyAdded = existingIndex != -1;
+                                  final bool isAlreadyAdded =
+                                      existingIndex != -1;
 
                                   return Container(
                                     margin: const EdgeInsets.only(bottom: 8),
@@ -555,7 +601,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                       children: [
                                         Expanded(
                                           child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
                                             children: [
                                               Text(
                                                 book.title,
@@ -568,7 +615,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                               ),
                                               Text(
                                                 book.author,
-                                                style: const TextStyle(fontSize: 11.5),
+                                                style: const TextStyle(
+                                                  fontSize: 11.5,
+                                                ),
                                               ),
                                               if (isAlreadyAdded)
                                                 const Text(
@@ -586,10 +635,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                           TextButton(
                                             onPressed: () async {
                                               final resId =
-                                                  _resources[existingIndex].resourceId;
+                                                  _resources[existingIndex]
+                                                      .resourceId;
                                               if (resId != null) {
                                                 await DatabaseHelper.instance
-                                                    .deleteLearningResource(resId);
+                                                    .deleteLearningResource(
+                                                  resId,
+                                                );
                                                 await _loadAllData();
                                                 setDialogState(() {});
                                                 if (!mounted) return;
@@ -604,7 +656,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                               }
                                             },
                                             style: TextButton.styleFrom(
-                                              foregroundColor: const Color(0xFFA61C1C),
+                                              foregroundColor:
+                                                  const Color(0xFFA61C1C),
                                             ),
                                             child: const Text('Remove'),
                                           )
@@ -614,12 +667,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                               await DatabaseHelper.instance
                                                   .insertLearningResource(
                                                 LearningResourceModel(
-                                                  adminId: widget.admin.adminId ?? 1,
+                                                  adminId:
+                                                      widget.admin.adminId ?? 1,
                                                   title: book.title,
                                                   author: book.author,
                                                   category: 'API Import',
                                                   description:
                                                       'Imported from Open Library API${book.firstPublishYear != null ? ' (Published ${book.firstPublishYear})' : ''}.',
+                                                  resourceUrl: book.readUrl,
                                                   createdAt: DateTime.now()
                                                       .toString()
                                                       .substring(0, 16),
@@ -702,7 +757,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: const Color(0xFFEEF4FA),
-                      border: Border.all(color: const Color(0xFF333333), width: 1.2),
+                      border: Border.all(
+                        color: const Color(0xFF333333),
+                        width: 1.2,
+                      ),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Column(
@@ -717,7 +775,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ),
                         const Text(
                           'Student Records',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
@@ -729,7 +790,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFDF2F2),
-                      border: Border.all(color: const Color(0xFF333333), width: 1.2),
+                      border: Border.all(
+                        color: const Color(0xFF333333),
+                        width: 1.2,
+                      ),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Column(
@@ -744,7 +808,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ),
                         const Text(
                           'Learning Resources',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
@@ -764,12 +831,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       backgroundColor: _activeTab == 0
                           ? const Color(0xFF2C4A6E)
                           : Colors.white,
-                      foregroundColor:
-                          _activeTab == 0 ? Colors.white : const Color(0xFF222222),
+                      foregroundColor: _activeTab == 0
+                          ? Colors.white
+                          : const Color(0xFF222222),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(5),
-                        side: const BorderSide(color: Color(0xFF222222), width: 1.3),
+                        side: const BorderSide(
+                          color: Color(0xFF222222),
+                          width: 1.3,
+                        ),
                       ),
                     ),
                     child: const Text('Student Records'),
@@ -783,12 +854,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       backgroundColor: _activeTab == 1
                           ? const Color(0xFF2C4A6E)
                           : Colors.white,
-                      foregroundColor:
-                          _activeTab == 1 ? Colors.white : const Color(0xFF222222),
+                      foregroundColor: _activeTab == 1
+                          ? Colors.white
+                          : const Color(0xFF222222),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(5),
-                        side: const BorderSide(color: Color(0xFF222222), width: 1.3),
+                        side: const BorderSide(
+                          color: Color(0xFF222222),
+                          width: 1.3,
+                        ),
                       ),
                     ),
                     child: const Text('Resources'),
@@ -796,7 +871,36 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
+
+            // Search Filter Box for Student Records
+            if (_activeTab == 0 && _records.isNotEmpty) ...[
+              TextField(
+                controller: _recordSearchController,
+                onChanged: (val) => setState(() => _searchQuery = val),
+                decoration: InputDecoration(
+                  hintText: 'Search by student name, email, or semester...',
+                  prefixIcon: const Icon(Icons.search, size: 20),
+                  suffixIcon: _searchQuery.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear, size: 18),
+                          onPressed: () {
+                            _recordSearchController.clear();
+                            setState(() => _searchQuery = '');
+                          },
+                        )
+                      : null,
+                  isDense: true,
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: const OutlineInputBorder(),
+                  enabledBorder: const OutlineInputBorder(
+                    borderSide: BorderSide(color: Color(0xFF444444)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
 
             // Data List Area
             Expanded(
@@ -819,7 +923,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       label: const Text('Add Manual'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: const Color(0xFF222222),
-                        side: const BorderSide(color: Color(0xFF333333), width: 1.3),
+                        side: const BorderSide(
+                          color: Color(0xFF333333),
+                          width: 1.3,
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(5),
                         ),
@@ -838,7 +945,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(5),
-                          side: const BorderSide(color: Color(0xFF222222), width: 1.3),
+                          side: const BorderSide(
+                            color: Color(0xFF222222),
+                            width: 1.3,
+                          ),
                         ),
                       ),
                     ),
@@ -862,12 +972,22 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       );
     }
 
+    final filtered = _filteredRecords;
+    if (filtered.isEmpty) {
+      return Center(
+        child: Text(
+          'No student records match "$_searchQuery".',
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+
     return RefreshIndicator(
       onRefresh: _loadAllData,
       child: ListView.builder(
-        itemCount: _records.length,
+        itemCount: filtered.length,
         itemBuilder: (context, index) {
-          final r = _records[index];
+          final r = filtered[index];
           return Container(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(12),
@@ -891,7 +1011,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: r.calculatedGpa >= 3.50
                             ? const Color(0xFFEDF7F0)
@@ -909,6 +1032,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     ),
                   ],
                 ),
+                if (r.studentEmail != null && r.studentEmail!.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    '${r.studentEmail}  •  ${r.educationLevel ?? 'Degree'}',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey.shade800,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 4),
                 Text(
                   '${r.eligibilityStatus}  •  ${r.recommendedHours} hrs/wk',
@@ -982,7 +1116,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               children: [
                 Text(
                   item.title,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -991,6 +1128,18 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(item.description, style: const TextStyle(fontSize: 12.5)),
+                if (item.resourceUrl.trim().isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    'Link: ${item.resourceUrl}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: Color(0xFF2C4A6E),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 Row(
                   children: [

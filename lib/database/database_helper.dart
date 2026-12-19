@@ -32,7 +32,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onConfigure: (db) async {
         // Enable SQLite foreign key constraints
         await db.execute('PRAGMA foreign_keys = ON');
@@ -46,6 +46,14 @@ class DatabaseHelper {
     if (oldVersion < 2) {
       await db.execute(
         "ALTER TABLE academic_records ADD COLUMN semester TEXT NOT NULL DEFAULT 'Semester 1'",
+      );
+    }
+    if (oldVersion < 3) {
+      await db.execute(
+        "ALTER TABLE academic_records ADD COLUMN subjects_summary TEXT NOT NULL DEFAULT ''",
+      );
+      await db.execute(
+        "ALTER TABLE learning_resources ADD COLUMN resource_url TEXT NOT NULL DEFAULT ''",
       );
     }
   }
@@ -78,6 +86,7 @@ class DatabaseHelper {
         record_id INTEGER PRIMARY KEY AUTOINCREMENT,
         student_id INTEGER NOT NULL,
         semester TEXT NOT NULL DEFAULT 'Semester 1',
+        subjects_summary TEXT NOT NULL DEFAULT '',
         total_subjects INTEGER NOT NULL,
         total_credits INTEGER NOT NULL,
         calculated_gpa REAL NOT NULL,
@@ -97,6 +106,7 @@ class DatabaseHelper {
         author TEXT NOT NULL,
         category TEXT NOT NULL,
         description TEXT NOT NULL,
+        resource_url TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL,
         FOREIGN KEY (admin_id) REFERENCES admins (admin_id) ON DELETE CASCADE
       )
@@ -110,13 +120,14 @@ class DatabaseHelper {
     });
 
     // Seed initial SDG 4 learning resources
-    final now = DateTime.now().toIso8601String();
+    final now = DateTime.now().toString().substring(0, 16);
     await db.insert('learning_resources', {
       'admin_id': adminId,
       'title': 'Introduction to Cybersecurity Basics',
       'author': 'Open Education Consortium',
       'category': 'Cybersecurity',
       'description': 'Free foundational guide to network security, hashing, and safe computing.',
+      'resource_url': '',
       'created_at': now,
     });
     await db.insert('learning_resources', {
@@ -125,6 +136,7 @@ class DatabaseHelper {
       'author': 'UN SDG 4 Open Library',
       'category': 'Study Tips',
       'description': 'Practical time-management techniques to improve GPA and reduce burnout.',
+      'resource_url': '',
       'created_at': now,
     });
   }
@@ -195,11 +207,24 @@ class DatabaseHelper {
   Future<List<AcademicRecordModel>> getAllAcademicRecords() async {
     final db = await database;
     final maps = await db.rawQuery('''
-      SELECT ar.*, s.name AS student_name
+      SELECT ar.*, s.name AS student_name, s.email AS student_email, s.education_level AS education_level
       FROM academic_records ar
       INNER JOIN students s ON ar.student_id = s.student_id
       ORDER BY ar.record_id DESC
     ''');
+    return maps.map((m) => AcademicRecordModel.fromMap(m)).toList();
+  }
+
+  // Look up all saved semesters for a student by email (used for Past Semesters & CGPA)
+  Future<List<AcademicRecordModel>> getRecordsByStudentEmail(String email) async {
+    final db = await database;
+    final maps = await db.rawQuery('''
+      SELECT ar.*, s.name AS student_name, s.email AS student_email, s.education_level AS education_level
+      FROM academic_records ar
+      INNER JOIN students s ON ar.student_id = s.student_id
+      WHERE LOWER(s.email) = ?
+      ORDER BY ar.record_id DESC
+    ''', [email.trim().toLowerCase()]);
     return maps.map((m) => AcademicRecordModel.fromMap(m)).toList();
   }
 

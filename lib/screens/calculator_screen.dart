@@ -41,6 +41,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     (index) => 'Semester ${index + 1}',
   );
 
+  // Full 4.00 university grading scale (including C- and D+)
   static const Map<String, double> _gradePoints = {
     'A': 4.00,
     'A-': 3.67,
@@ -49,6 +50,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     'B-': 2.67,
     'C+': 2.33,
     'C': 2.00,
+    'C-': 1.67,
+    'D+': 1.33,
     'D': 1.00,
     'F': 0.00,
   };
@@ -127,6 +130,18 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     }
   }
 
+  // Compute weighted CGPA across multiple saved semester records
+  double _computeCgpa(List<AcademicRecordModel> records) {
+    int sumCredits = 0;
+    double sumPoints = 0;
+    for (final r in records) {
+      sumCredits += r.totalCredits;
+      sumPoints += (r.calculatedGpa * r.totalCredits);
+    }
+    if (sumCredits == 0) return 0.0;
+    return double.parse((sumPoints / sumCredits).toStringAsFixed(2));
+  }
+
   Future<void> _calculateAndSave() async {
     if (!_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -143,21 +158,28 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     try {
       int totalCredits = 0;
       double totalQualityPoints = 0;
+      final List<String> subjectLines = [];
 
       for (final row in _subjects) {
+        final subjectName = row.nameController.text.trim();
         final credits = int.parse(row.creditController.text.trim());
         final point = _gradePoints[row.grade] ?? 0.0;
         totalCredits += credits;
         totalQualityPoints += (point * credits);
+        subjectLines.add(
+          '$subjectName | $credits Cr | ${row.grade} (${point.toStringAsFixed(2)})',
+        );
       }
 
-      final double gpa = totalCredits > 0 ? totalQualityPoints / totalCredits : 0.0;
+      final double gpa =
+          totalCredits > 0 ? totalQualityPoints / totalCredits : 0.0;
       int recommendedHours = totalCredits * 2;
       if (gpa < 3.00) {
         recommendedHours += 4;
       }
       final String eligibility = _determineEligibility(gpa);
       final String timestamp = DateTime.now().toString().substring(0, 16);
+      final String subjectsSummary = subjectLines.join('\n');
 
       // 1. Reuse existing student by email or insert new row
       final student = StudentModel(
@@ -166,13 +188,17 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         educationLevel: _educationLevel,
         createdAt: timestamp,
       );
-      final studentId = await DatabaseHelper.instance.getOrInsertStudent(student);
+      final studentId =
+          await DatabaseHelper.instance.getOrInsertStudent(student);
 
       // 2. Insert calculation result into SQLite `academic_records` table
       final record = AcademicRecordModel(
         studentId: studentId,
         studentName: student.name,
+        studentEmail: student.email,
+        educationLevel: student.educationLevel,
         semester: _semester,
+        subjectsSummary: subjectsSummary,
         totalSubjects: _subjects.length,
         totalCredits: totalCredits,
         calculatedGpa: double.parse(gpa.toStringAsFixed(2)),
@@ -180,13 +206,17 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         eligibilityStatus: eligibility,
         createdAt: timestamp,
       );
-      final recordId = await DatabaseHelper.instance.insertAcademicRecord(record);
+      final recordId =
+          await DatabaseHelper.instance.insertAcademicRecord(record);
 
       final savedRecord = AcademicRecordModel(
         recordId: recordId,
         studentId: studentId,
         studentName: student.name,
+        studentEmail: student.email,
+        educationLevel: student.educationLevel,
         semester: record.semester,
+        subjectsSummary: record.subjectsSummary,
         totalSubjects: record.totalSubjects,
         totalCredits: record.totalCredits,
         calculatedGpa: record.calculatedGpa,
@@ -194,6 +224,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         eligibilityStatus: record.eligibilityStatus,
         createdAt: record.createdAt,
       );
+
+      // 3. Look up all saved semesters for this student to compute overall CGPA
+      final allStudentRecords =
+          await DatabaseHelper.instance.getRecordsByStudentEmail(student.email);
+      final double overallCgpa = _computeCgpa(allStudentRecords);
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -210,6 +245,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             studentName: student.name,
             educationLevel: student.educationLevel,
             record: savedRecord,
+            overallCgpa: overallCgpa,
+            semesterCount: allStudentRecords.length,
           ),
         ),
       );
@@ -223,6 +260,200 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       );
     } finally {
       if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  // Popup dialog for students to check their saved past semesters and overall CGPA
+  Future<void> _showStudentHistoryDialog() async {
+    final lookupEmailController =
+        TextEditingController(text: _emailController.text.trim());
+    List<AcademicRecordModel> foundRecords = [];
+    bool searched = false;
+    String? errorText;
+
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) {
+            final double cgpa = _computeCgpa(foundRecords);
+            final int totalCr = foundRecords.fold(
+              0,
+              (sum, item) => sum + item.totalCredits,
+            );
+
+            return AlertDialog(
+              backgroundColor: Colors.white,
+              title: const Text('My Saved Semesters & CGPA'),
+              content: SizedBox(
+                width: 340,
+                height: 390,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: lookupEmailController,
+                            keyboardType: TextInputType.emailAddress,
+                            decoration: const InputDecoration(
+                              hintText: 'Enter your @s.unikl.edu.my email',
+                              border: OutlineInputBorder(),
+                              isDense: true,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        ElevatedButton(
+                          onPressed: () async {
+                            final email = lookupEmailController.text.trim();
+                            if (email.isEmpty || !email.contains('@')) {
+                              setDialogState(() {
+                                errorText = 'Please enter a valid student email.';
+                                foundRecords = [];
+                                searched = true;
+                              });
+                              return;
+                            }
+                            final rows = await DatabaseHelper.instance
+                                .getRecordsByStudentEmail(email);
+                            setDialogState(() {
+                              foundRecords = rows;
+                              searched = true;
+                              errorText = rows.isEmpty
+                                  ? 'No saved records found for "$email".'
+                                  : null;
+                            });
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF2C4A6E),
+                            foregroundColor: Colors.white,
+                          ),
+                          child: const Text('Check'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    if (errorText != null)
+                      Text(
+                        errorText!,
+                        style: const TextStyle(
+                          color: Color(0xFFA61C1C),
+                          fontSize: 12.5,
+                        ),
+                      ),
+                    if (foundRecords.isNotEmpty) ...[
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(10),
+                        margin: const EdgeInsets.only(bottom: 10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEDF7F0),
+                          border: Border.all(color: const Color(0xFF1E5631)),
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        child: Text(
+                          'Overall CGPA: ${cgpa.toStringAsFixed(2)} / 4.00\n(${foundRecords.length} record(s) • $totalCr total credits)',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF1E5631),
+                          ),
+                        ),
+                      ),
+                    ],
+                    Expanded(
+                      child: !searched
+                          ? const Center(
+                              child: Text(
+                                'Enter your student email and tap "Check" to view your saved semester results and overall CGPA.',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(fontSize: 12.5),
+                              ),
+                            )
+                          : ListView.builder(
+                              itemCount: foundRecords.length,
+                              itemBuilder: (_, i) {
+                                final r = foundRecords[i];
+                                return InkWell(
+                                  onTap: () {
+                                    Navigator.pop(ctx);
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => ResultScreen(
+                                          studentName:
+                                              r.studentName ?? 'Student',
+                                          educationLevel:
+                                              r.educationLevel ?? 'Degree',
+                                          record: r,
+                                          overallCgpa: cgpa,
+                                          semesterCount: foundRecords.length,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  child: Container(
+                                    margin: const EdgeInsets.only(bottom: 8),
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      border: Border.all(
+                                        color: const Color(0xFF333333),
+                                      ),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                '${r.semester} — GPA ${r.calculatedGpa.toStringAsFixed(2)}',
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 13,
+                                                ),
+                                              ),
+                                              Text(
+                                                '${r.totalSubjects} subjects • ${r.totalCredits} credits • ${r.createdAt}',
+                                                style: TextStyle(
+                                                  fontSize: 11.5,
+                                                  color: Colors.grey.shade700,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const Icon(
+                                          Icons.chevron_right,
+                                          size: 20,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Close'),
+                ),
+              ],
+            );
+          },
+        ),
+      );
+    } finally {
+      lookupEmailController.dispose();
     }
   }
 
@@ -264,6 +495,29 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            // Check Saved Semesters & CGPA Button
+            SizedBox(
+              width: double.infinity,
+              height: 42,
+              child: OutlinedButton.icon(
+                onPressed: _showStudentHistoryDialog,
+                icon: const Icon(Icons.history, size: 18),
+                label: const Text(
+                  'View My Saved Semesters & CGPA',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: const Color(0xFFEEF4FA),
+                  foregroundColor: const Color(0xFF1E3A5F),
+                  side: const BorderSide(color: Color(0xFF2C4A6E), width: 1.3),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+
             // Section 1: Student Details Box
             Container(
               padding: const EdgeInsets.all(14),
@@ -294,7 +548,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
-                    decoration: _outlinedInput('Email Address *', hint: 'e.g. ali@s.unikl.edu.my'),
+                    decoration: _outlinedInput(
+                      'Email Address *',
+                      hint: 'e.g. ali@s.unikl.edu.my',
+                    ),
                     validator: (value) {
                       final email = value?.trim() ?? '';
                       if (email.isEmpty) {
@@ -421,7 +678,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                                       .map(
                                         (g) => DropdownMenuItem(
                                           value: g,
-                                          child: Text('$g (${_gradePoints[g]!.toStringAsFixed(2)})'),
+                                          child: Text(
+                                            '$g (${_gradePoints[g]!.toStringAsFixed(2)})',
+                                          ),
                                         ),
                                       )
                                       .toList(),

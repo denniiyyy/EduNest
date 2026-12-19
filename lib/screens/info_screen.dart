@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../database/database_helper.dart';
 import '../models/learning_resource_model.dart';
 
@@ -31,6 +32,51 @@ class _InfoScreenState extends State<InfoScreen> {
     });
   }
 
+  String _resolveApiBookUrl(LearningResourceModel item) {
+    final trimmed = item.resourceUrl.trim();
+    if (trimmed.isNotEmpty) {
+      return trimmed.startsWith('http://') || trimmed.startsWith('https://')
+          ? trimmed
+          : 'https://$trimmed';
+    }
+    final query = Uri.encodeComponent('${item.title} ${item.author}'.trim());
+    return 'https://openlibrary.org/search?q=$query&has_fulltext=true';
+  }
+
+  Future<void> _openResourceLink(LearningResourceModel item) async {
+    final normalized = _resolveApiBookUrl(item);
+    final uri = Uri.tryParse(normalized);
+    if (uri == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Invalid resource link.'),
+          backgroundColor: Color(0xFFA61C1C),
+        ),
+      );
+      return;
+    }
+
+    try {
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!opened && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not open browser for this resource.'),
+            backgroundColor: Color(0xFFA61C1C),
+          ),
+        );
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error opening link: $e'),
+          backgroundColor: const Color(0xFFA61C1C),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -52,7 +98,7 @@ class _InfoScreenState extends State<InfoScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            // SDG 4 Info Box (outlined with soft red tint)
+            // SDG 4 Info Box
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
@@ -202,6 +248,25 @@ class _InfoScreenState extends State<InfoScreen> {
                         item.description,
                         style: const TextStyle(fontSize: 13),
                       ),
+                      if (item.category == 'API Import') ...[
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: OutlinedButton.icon(
+                            onPressed: () => _openResourceLink(item),
+                            icon: const Icon(Icons.open_in_new, size: 15),
+                            label: const Text(
+                              'Read / Open Link',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF2C4A6E),
+                              side: const BorderSide(color: Color(0xFF2C4A6E)),
+                              visualDensity: VisualDensity.compact,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
