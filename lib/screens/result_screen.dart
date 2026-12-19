@@ -1,0 +1,274 @@
+import 'package:flutter/material.dart';
+import '../models/academic_record_model.dart';
+import '../services/pdf_service.dart';
+
+class ResultScreen extends StatelessWidget {
+  final String studentName;
+  final String educationLevel;
+  final AcademicRecordModel record;
+
+  const ResultScreen({
+    super.key,
+    required this.studentName,
+    required this.educationLevel,
+    required this.record,
+  });
+
+  String _getRecommendation(double gpa) {
+    if (gpa >= 3.50) {
+      return 'Excellent academic performance! Maintain at least 2 study hours per credit weekly and apply for full merit scholarships under SDG 4 support programs.';
+    } else if (gpa >= 3.00) {
+      return 'Good standing! Focus on strengthening core technical subjects to reach 3.50+ for Dean\'s List and wider scholarship opportunities.';
+    } else if (gpa >= 2.50) {
+      return 'You passed, but extra weekly revision (+4 hrs/week included in your plan) and peer study groups are strongly recommended. Use the Free Books tab for extra references.';
+    } else {
+      return 'Academic support is recommended. Meet your academic advisor, follow the weekly study plan closely, and utilize free Open Library textbooks to strengthen fundamentals.';
+    }
+  }
+
+  Color _statusBackground(double gpa) {
+    if (gpa >= 3.50) return const Color(0xFFEDF7F0);
+    if (gpa >= 3.00) return const Color(0xFFEEF4FA);
+    if (gpa >= 2.50) return const Color(0xFFFFF8E6);
+    return const Color(0xFFFDECEC);
+  }
+
+  Color _statusTextColor(double gpa) {
+    if (gpa >= 3.50) return const Color(0xFF1E5631);
+    if (gpa >= 3.00) return const Color(0xFF1E3A5F);
+    if (gpa >= 2.50) return const Color(0xFF7A5200);
+    return const Color(0xFFA61C1C);
+  }
+
+  Future<void> _exportPdf(BuildContext context) async {
+    try {
+      await PdfService.exportStudentResultPdf(
+        studentName: studentName,
+        educationLevel: educationLevel,
+        record: record,
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to generate PDF: $e'),
+          backgroundColor: const Color(0xFFA61C1C),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final statusBg = _statusBackground(record.calculatedGpa);
+    final statusText = _statusTextColor(record.calculatedGpa);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Academic Result'),
+        backgroundColor: const Color(0xFFB8333A),
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          // GPA Highlight Box
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: statusBg,
+              border: Border.all(color: const Color(0xFF333333), width: 1.5),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  '$studentName ($educationLevel)',
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'CALCULATED GPA',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${record.calculatedGpa.toStringAsFixed(2)} / 4.00',
+                  style: TextStyle(
+                    fontSize: 34,
+                    fontWeight: FontWeight.bold,
+                    color: statusText,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border.all(color: statusText, width: 1.2),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    record.eligibilityStatus,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.bold,
+                      color: statusText,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Summary Stat Boxes
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEEF4FA),
+                    border: Border.all(color: const Color(0xFF333333), width: 1.2),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Column(
+                    children: [
+                      const Text(
+                        'Total Credits',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${record.totalCredits} Credits',
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1E3A5F),
+                        ),
+                      ),
+                      Text(
+                        '(${record.totalSubjects} subjects)',
+                        style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEEF4FA),
+                    border: Border.all(color: const Color(0xFF333333), width: 1.2),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Column(
+                    children: [
+                      const Text(
+                        'Weekly Study Plan',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${record.recommendedHours} hrs / wk',
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF1E3A5F),
+                        ),
+                      ),
+                      Text(
+                        'Recommended target',
+                        style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // Study Recommendation Box
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: const Color(0xFF333333), width: 1.2),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'SDG 4 Study Recommendation',
+                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  _getRecommendation(record.calculatedGpa),
+                  style: const TextStyle(fontSize: 13.5, height: 1.4),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Saved Record ID: #${record.recordId ?? '-'}  |  Date: ${record.createdAt}',
+                  style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+
+          // Advanced Feature: Export PDF
+          SizedBox(
+            width: double.infinity,
+            height: 46,
+            child: ElevatedButton.icon(
+              onPressed: () => _exportPdf(context),
+              icon: const Icon(Icons.picture_as_pdf),
+              label: const Text(
+                'Export Report as PDF',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF2C4A6E),
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                  side: const BorderSide(color: Color(0xFF222222), width: 1.5),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          // New Calculation Button
+          SizedBox(
+            width: double.infinity,
+            height: 44,
+            child: OutlinedButton(
+              onPressed: () => Navigator.pop(context),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFF222222),
+                side: const BorderSide(color: Color(0xFF333333), width: 1.4),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              ),
+              child: const Text(
+                'New Calculation',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

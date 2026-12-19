@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduNest — Annotated Wireframes (SDG 4)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f5f5f5;
+      color: #222;
+      padding: 24px;
+      line-height: 1.45;
+    }
+
+    .doc-header {
+      max-width: 1180px;
+      margin: 0 auto 24px auto;
+      background: #fff;
+      border: 2px solid #222;
+      padding: 16px 20px;
+    }
+    .doc-header h1 {
+      font-size: 20px;
+      color: #111;
+      margin-bottom: 4px;
+    }
+    .doc-header p {
+      font-size: 13px;
+      color: #444;
+    }
+
+    .grid {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(540px, 1fr));
+      gap: 24px;
+    }
+
+    .screen-card {
+      background: #fff;
+      border: 2px solid #222;
+      padding: 18px;
+      page-break-inside: avoid;
+    }
+
+    .screen-title {
+      font-size: 15px;
+      font-weight: 700;
+      border-bottom: 2px solid #222;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .screen-role {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border: 1.5px solid #222;
+      background: #f3e2e3;
+      color: #7d1d22;
+    }
+    .screen-role.admin {
+      background: #e1eaf2;
+      color: #1e3a5f;
+    }
+
+    .wireframe-layout {
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    /* Outlined phone wireframe with simple flat color */
+    .phone {
+      width: 244px;
+      min-width: 244px;
+      height: 460px;
+      border: 2.5px solid #222;
+      border-radius: 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .wf-appbar {
+      background: #b8333a;
+      color: #fff;
+      border-bottom: 2px solid #222;
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+    }
+    .wf-appbar.admin-bar {
+      background: #2c4a6e;
+    }
+
+    .wf-body {
+      flex: 1;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #fafafa;
+      overflow: hidden;
+    }
+
+    .wf-box {
+      border: 1.5px solid #333;
+      border-radius: 4px;
+      background: #fff;
+      padding: 7px 8px;
+      font-size: 11px;
+      position: relative;
+    }
+    .wf-box.tint-red {
+      background: #fdf2f2;
+    }
+    .wf-box.tint-blue {
+      background: #eef4fa;
+    }
+    .wf-box.tint-green {
+      background: #edf7f0;
+    }
+    .wf-box.tint-err {
+      background: #fdecec;
+      border-style: dashed;
+      border-color: #a61c1c;
+      color: #9b1c1c;
+    }
+    .wf-box.dashed {
+      border-style: dashed;
+      background: #f4f4f4;
+      color: #555;
+    }
+
+    .wf-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 4px;
+    }
+
+    .wf-input {
+      border: 1.5px solid #444;
+      border-radius: 3px;
+      background: #fff;
+      padding: 4px 6px;
+      font-size: 10px;
+      color: #555;
+      margin-bottom: 5px;
+    }
+
+    .wf-btn {
+      border: 1.5px solid #222;
+      border-radius: 4px;
+      background: #b8333a;
+      color: #fff;
+      text-align: center;
+      padding: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      position: relative;
+    }
+    .wf-btn.navy {
+      background: #2c4a6e;
+      color: #fff;
+    }
+    .wf-btn.outline {
+      background: #fff;
+      color: #222;
+      border: 1.5px solid #222;
+      font-weight: 600;
+    }
+    .wf-btn.outline-red {
+      background: #fff;
+      color: #a61c1c;
+      border: 1.5px solid #a61c1c;
+      font-weight: 600;
+    }
+
+    .wf-row { display: flex; gap: 6px; }
+    .wf-row > * { flex: 1; }
+
+    .wf-tag {
+      display: inline-block;
+      border: 1px solid #444;
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-size: 9px;
+      background: #eef4fa;
+      color: #1e3a5f;
+      margin-right: 3px;
+    }
+    .wf-tag.green {
+      background: #e3f3e8;
+      color: #1e5631;
+      border-color: #2e7d4f;
+    }
+
+    .book-thumb {
+      max-width: 34px;
+      min-width: 34px;
+      height: 44px;
+      border: 1.5px solid #222;
+      border-radius: 2px;
+      color: #fff;
+      font-size: 8px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wf-nav {
+      border-top: 2px solid #222;
+      background: #fff;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      text-align: center;
+      font-size: 9.5px;
+      color: #444;
+      position: relative;
+    }
+    .wf-nav div {
+      padding: 7px 2px;
+      border-right: 1px solid #ddd;
+    }
+    .wf-nav div:last-child { border-right: none; }
+    .wf-nav div.active {
+      background: #fdf2f2;
+      color: #b8333a;
+      font-weight: 700;
+    }
+    .wf-nav div.active-admin {
+      background: #eef4fa;
+      color: #2c4a6e;
+      font-weight: 700;
+    }
+
+    /* Simple numbered annotation markers */
+    .pin {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #222;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .pin-abs {
+      position: absolute;
+      top: -8px;
+      right: -6px;
+      z-index: 2;
+      border: 1.5px solid #fff;
+    }
+
+    .annotations {
+      flex: 1;
+      font-size: 12.5px;
+    }
+    .annotations h3 {
+      font-size: 12.5px;
+      margin-bottom: 8px;
+      color: #111;
+      text-transform: uppercase;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 4px;
+    }
+    .ann-item {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: flex-start;
+    }
+    .flow-note {
+      margin-top: 10px;
+      padding: 7px 9px;
+      border: 1.5px solid #555;
+      background: #f9f9f9;
+      font-size: 11.5px;
+    }
+
+    @media print {
+      body { background: #fff; padding: 8px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="doc-header">
+    <h1>EduNest (SDG 4: Quality Education) — Low-Fidelity Wireframes</h1>
+    <p>Course: ISB26603 Mobile &amp; Ubiquitous Computing &nbsp;|&nbsp; 6 Annotated Screens (User &amp; Admin Flow)</p>
+  </div>
+
+  <div class="grid">
+
+    <!-- SCREEN 1 -->
+    <div class="screen-card">
+      <div class="screen-title">
+        <span>Screen 1: SDG 4 Info &amp; Resources</span>
+        <span class="screen-role">USER: INFO PAGE</span>
+      </div>
+      <div class="wireframe-layout">
+        <div class="phone">
+          <div class="wf-appbar">
+            <span>EduNest (SDG 4)</span>
+            <span class="pin">1</span>
+          </div>
+          <div class="wf-body">
+            <div class="wf-box tint-red">
+              <span class="pin pin-abs">2</span>
+              <strong>SDG 4: Quality Education</strong><br />
+              Track GPA, plan study hours &amp; discover free learning books.
+            </div>
+            <div class="wf-btn">
+              Start GPA &amp; Study Calculator
+              <span class="pin pin-abs">3</span>
+            </div>
+            <div class="wf-label">Saved Learning Resources (SQLite)</div>
+            <div class="wf-box">
+              <span class="pin pin-abs">4</span>
+              <strong>Cybersecurity Basics</strong> <span class="wf-tag">Security</span><br />
+              Open Education Consortium
+            </div>
+            <div class="wf-box">
+              <strong>University Study Skills</strong> <span class="wf-tag">Study Tips</span><br />
+              UN SDG 4 Open Library
+            </div>
+            <div class="wf-box dashed" style="text-align:center;">
+              [Scrollable Resource List]
+            </div>
+          </div>
+          <div class="wf-nav">
+            <div class="active">Info</div>
+            <div>Calculate</div>
+            <div>Books</div>
+            <div>Admin</div>
+            <span class="pin pin-abs" style="top:-9px;right:4px;">5</span>
+          </div>
+        </div>
+        <div class="annotations">
+          <h3>Annotations</h3>
+          <div class="ann-item"><span class="pin">1</span><div><strong>AppBar:</strong> Displays app title <em>EduNest (SDG 4)</em>.</div></div>
+          <div class="ann-item"><span class="pin">2</span><div><strong>SDG 4 Info Box:</strong> Brief overview of Quality Education goals and app purpose.</div></div>
+          <div class="ann-item"><span class="pin">3</span><div><strong>Start Calculator Button:</strong> Shortcut to open Screen 2 (Input Form).</div></div>
+          <div class="ann-item"><span class="pin">4</span><div><strong>Resource Cards (SQLite READ):</strong> Lists admin-managed study guides offline.</div></div>
+          <div class="ann-item"><span class="pin">5</span><div><strong>Bottom Navigation Bar:</strong> Switches between Info, Calculate, Books API, and Admin.</div></div>
+          <div class="flow-note"><strong>Flow:</strong> Home screen &rarr; User reads info or navigates to Calculate / Books API.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 2 -->
+    <div class="screen-card">
+      <div class="screen-title">
+        <span>Screen 2: GPA &amp; Study Input Form</span>
+        <span class="screen-role">USER: INPUT &amp; CALCULATION</span>
+      </div>
+      <div class="wireframe-layout">
+        <div class="phone">
+          <div class="wf-appbar">
+            <span>GPA &amp; Study Calculator</span>
+            <span style="font-size:10px;">Reset <span class="pin">1</span></span>
+          </div>
+          <div class="wf-body">
+            <div class="wf-box">
+              <span class="pin pin-abs">2</span>
+              <div class="wf-label">Student Details</div>
+              <div class="wf-input">Full Name *</div>
+              <div class="wf-input">Email Address *</div>
+              <div class="wf-input" style="background:#eef4fa;">Level: Degree &#9662; <span class="pin" style="float:right;">3</span></div>
+            </div>
+            <div class="wf-box">
+              <span class="pin pin-abs">4</span>
+              <div class="wf-label">Subjects &amp; Grades</div>
+              <div class="wf-row">
+                <div class="wf-input">Subject 1</div>
+                <div class="wf-input" style="max-width:46px;">Cr: 3</div>
+                <div class="wf-input" style="max-width:46px;background:#eef4fa;">A &#9662;</div>
+              </div>
+              <div class="wf-row">
+                <div class="wf-input">Subject 2</div>
+                <div class="wf-input" style="max-width:46px;">Cr: 3</div>
+                <div class="wf-input" style="max-width:46px;background:#eef4fa;">B+ &#9662;</div>
+              </div>
+              <div class="wf-btn outline" style="padding:3px;font-size:10px;">+ Add Subject</div>
+            </div>
+            <div style="font-size:9.5px;color:#a61c1c;">* Error shown below field if empty/invalid</div>
+            <div class="wf-btn">
+              Calculate &amp; Save Result
+              <span class="pin pin-abs">5</span>
+            </div>
+          </div>
+          <div class="wf-nav">
+            <div>Info</div>
+            <div class="active">Calculate</div>
+            <div>Books</div>
+            <div>Admin</div>
+          </div>
+        </div>
+        <div class="annotations">
+          <h3>Annotations</h3>
+          <div class="ann-item"><span class="pin">1</span><div><strong>Reset Button:</strong> Clears all inputs for a fresh calculation.</div></div>
+          <div class="ann-item"><span class="pin">2</span><div><strong>Student Form:</strong> Collects name &amp; email saved to <code>students</code> table.</div></div>
+          <div class="ann-item"><span class="pin">3</span><div><strong>Level Dropdown:</strong> Fixed choices (Foundation, Diploma, Degree, Postgrad).</div></div>
+          <div class="ann-item"><span class="pin">4</span><div><strong>Subject Rows:</strong> Dynamic rows for subject name, credit hours &amp; grade.</div></div>
+          <div class="ann-item"><span class="pin">5</span><div><strong>Calculate &amp; Save:</strong> Validates form, computes GPA, study hours &amp; eligibility, saves to SQLite (CREATE), and opens Screen 3.</div></div>
+          <div class="flow-note"><strong>Validation:</strong> Rejects blank fields or invalid email with clear error message.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 3 -->
+    <div class="screen-card">
+      <div class="screen-title">
+        <span>Screen 3: Calculation Result &amp; PDF Export</span>
+        <span class="screen-role">USER: RESULT + PDF</span>
+      </div>
+      <div class="wireframe-layout">
+        <div class="phone">
+          <div class="wf-appbar">
+            <span>&larr; Academic Result</span>
+            <span class="pin">1</span>
+          </div>
+          <div class="wf-body">
+            <div class="wf-box tint-green" style="text-align:center;padding:11px 8px;">
+              <span class="pin pin-abs">2</span>
+              <div style="font-size:10px;font-weight:700;">CALCULATED GPA</div>
+              <div style="font-size:24px;font-weight:700;color:#1e5631;margin:2px 0;">3.65 / 4.00</div>
+              <span class="wf-tag green">Dean's List &amp; Full Scholarship Eligible</span>
+            </div>
+            <div class="wf-row" style="position:relative;">
+              <span class="pin pin-abs">3</span>
+              <div class="wf-box tint-blue" style="text-align:center;">
+                <div class="wf-label">Total Credits</div>
+                <strong>15 Credits</strong>
+              </div>
+              <div class="wf-box tint-blue" style="text-align:center;">
+                <div class="wf-label">Study Plan</div>
+                <strong>30 hrs / wk</strong>
+              </div>
+            </div>
+            <div class="wf-box">
+              <span class="pin pin-abs">4</span>
+              <div class="wf-label">Recommendation</div>
+              Great standing! Maintain 2 hrs/credit weekly and check scholarship resources.
+            </div>
+            <div class="wf-btn navy">
+              Export Report as PDF
+              <span class="pin pin-abs">5</span>
+            </div>
+            <div class="wf-btn outline">New Calculation</div>
+          </div>
+          <div class="wf-nav">
+            <div>Info</div>
+            <div class="active">Calculate</div>
+            <div>Books</div>
+            <div>Admin</div>
+          </div>
+        </div>
+        <div class="annotations">
+          <h3>Annotations</h3>
+          <div class="ann-item"><span class="pin">1</span><div><strong>Back Button:</strong> Returns user to Screen 2.</div></div>
+          <div class="ann-item"><span class="pin">2</span><div><strong>GPA Result Box:</strong> Displays calculated GPA and scholarship eligibility tier.</div></div>
+          <div class="ann-item"><span class="pin">3</span><div><strong>Workload Summary:</strong> Shows total credits and recommended weekly study hours.</div></div>
+          <div class="ann-item"><span class="pin">4</span><div><strong>Study Advice Box:</strong> Tailored tip based on the calculated GPA range.</div></div>
+          <div class="ann-item"><span class="pin">5</span><div><strong>Export PDF (Advanced Feature):</strong> Creates printable/shareable academic report via <code>pdf</code> &amp; <code>printing</code>.</div></div>
+          <div class="flow-note"><strong>Database:</strong> Record is saved to <code>academic_records</code> before display.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 4 -->
+    <div class="screen-card">
+      <div class="screen-title">
+        <span>Screen 4: Free Books Search (REST API)</span>
+        <span class="screen-role">USER: API FEATURE</span>
+      </div>
+      <div class="wireframe-layout">
+        <div class="phone">
+          <div class="wf-appbar">
+            <span>Free Books (Open Library)</span>
+          </div>
+          <div class="wf-body">
+            <div class="wf-row" style="position:relative;">
+              <div class="wf-input" style="margin:0;">Search subject (e.g. Python)</div>
+              <div class="wf-btn navy" style="max-width:48px;padding:4px;">Go</div>
+              <span class="pin pin-abs">1</span>
+            </div>
+            <div style="position:relative;">
+              <span class="wf-tag">Cybersecurity</span>
+              <span class="wf-tag">Math</span>
+              <span class="wf-tag">Python</span>
+              <span class="pin" style="float:right;">2</span>
+            </div>
+            <div class="wf-box dashed" style="font-size:10px;text-align:center;">
+              <span class="pin pin-abs">3</span>
+              [Loading Spinner / Error Alert Box]
+            </div>
+            <div class="wf-box">
+              <span class="pin pin-abs">4</span>
+              <div class="wf-row" style="align-items:center;">
+                <div class="book-thumb" style="background:#2c4a6e;">BOOK</div>
+                <div>
+                  <strong>Computer Security Basics</strong><br />
+                  D. Russell &bull; 1991
+                </div>
+              </div>
+            </div>
+            <div class="wf-box">
+              <div class="wf-row" style="align-items:center;">
+                <div class="book-thumb" style="background:#3a6b54;">BOOK</div>
+                <div>
+                  <strong>Intro to Algorithms</strong><br />
+                  T. Cormen &bull; 2009
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wf-nav">
+            <div>Info</div>
+            <div>Calculate</div>
+            <div class="active">Books</div>
+            <div>Admin</div>
+          </div>
+        </div>
+        <div class="annotations">
+          <h3>Annotations</h3>
+          <div class="ann-item"><span class="pin">1</span><div><strong>Search Input &amp; Button:</strong> Fetches books from <code>openlibrary.org/search.json</code> via <code>http</code>.</div></div>
+          <div class="ann-item"><span class="pin">2</span><div><strong>Quick Topic Tags:</strong> One-tap presets for popular study subjects.</div></div>
+          <div class="ann-item"><span class="pin">3</span><div><strong>Loading / Error Area:</strong> Displays progress indicator or clear offline/empty error message.</div></div>
+          <div class="ann-item"><span class="pin">4</span><div><strong>Book Result Cards:</strong> Displays cover thumbnail, title, author, and publish year from JSON.</div></div>
+          <div class="flow-note"><strong>SDG 4 Alignment:</strong> Gives free educational book discovery to all students.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 5 -->
+    <div class="screen-card">
+      <div class="screen-title">
+        <span>Screen 5: Admin Login</span>
+        <span class="screen-role admin">ADMIN: LOGIN</span>
+      </div>
+      <div class="wireframe-layout">
+        <div class="phone">
+          <div class="wf-appbar admin-bar">
+            <span>Admin Portal</span>
+          </div>
+          <div class="wf-body" style="justify-content:center;">
+            <div class="wf-box" style="padding:12px 10px;">
+              <div style="text-align:center;margin-bottom:10px;position:relative;">
+                <span class="pin pin-abs">1</span>
+                <strong>Administrator Login</strong>
+              </div>
+              <div style="position:relative;">
+                <span class="pin pin-abs">2</span>
+                <div class="wf-label">Username</div>
+                <div class="wf-input">Enter admin username</div>
+                <div class="wf-label">Password</div>
+                <div class="wf-input">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Show]</div>
+              </div>
+              <div class="wf-box tint-err" style="font-size:9.5px;margin:6px 0;">
+                <span class="pin pin-abs">3</span>
+                Error: Invalid username or password
+              </div>
+              <div class="wf-btn navy" style="margin-top:8px;">
+                Login
+                <span class="pin pin-abs">4</span>
+              </div>
+              <div style="font-size:9px;color:#555;text-align:center;margin-top:8px;">
+                SHA-256 hashed password verification
+              </div>
+            </div>
+          </div>
+          <div class="wf-nav">
+            <div>Info</div>
+            <div>Calculate</div>
+            <div>Books</div>
+            <div class="active-admin">Admin</div>
+          </div>
+        </div>
+        <div class="annotations">
+          <h3>Annotations</h3>
+          <div class="ann-item"><span class="pin">1</span><div><strong>Admin Header:</strong> Navy AppBar distinguishes Admin area from Student tabs.</div></div>
+          <div class="ann-item"><span class="pin">2</span><div><strong>Credential Inputs:</strong> Outlined username field and masked password input with toggle.</div></div>
+          <div class="ann-item"><span class="pin">3</span><div><strong>Error Alert Box:</strong> Displays clear error message on failed login or blank fields.</div></div>
+          <div class="ann-item"><span class="pin">4</span><div><strong>Login Button:</strong> Hashes input with SHA-256 and checks SQLite <code>admins</code> table using parameterized query.</div></div>
+          <div class="flow-note"><strong>Flow:</strong> Valid login &rarr; Screen 6 (Dashboard). Invalid &rarr; stays with error alert.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 6 -->
+    <div class="screen-card">
+      <div class="screen-title">
+        <span>Screen 6: Admin Dashboard (CRUD + PDF + API)</span>
+        <span class="screen-role admin">ADMIN: MANAGE &amp; LOGOUT</span>
+      </div>
+      <div class="wireframe-layout">
+        <div class="phone">
+          <div class="wf-appbar admin-bar">
+            <span>Admin Dashboard</span>
+            <span style="font-size:10px;">PDF<span class="pin">1</span> Out<span class="pin">2</span></span>
+          </div>
+          <div class="wf-body">
+            <div class="wf-row" style="position:relative;">
+              <span class="pin pin-abs">3</span>
+              <div class="wf-box tint-blue" style="text-align:center;"><strong>12</strong><br />Records</div>
+              <div class="wf-box tint-red" style="text-align:center;"><strong>5</strong><br />Resources</div>
+            </div>
+            <div class="wf-row" style="position:relative;">
+              <div class="wf-btn navy" style="padding:4px;font-size:10px;">Student Records</div>
+              <div class="wf-btn outline" style="padding:4px;font-size:10px;">Resources</div>
+              <span class="pin pin-abs">4</span>
+            </div>
+            <div class="wf-box">
+              <span class="pin pin-abs">5</span>
+              <strong>Ali Bin Ahmad</strong> <span class="wf-tag green">GPA 3.65</span><br />
+              Dean's List &bull; 30 hrs/wk
+              <div class="wf-row" style="margin-top:5px;">
+                <div class="wf-btn outline" style="padding:2px;font-size:9px;">Edit</div>
+                <div class="wf-btn outline-red" style="padding:2px;font-size:9px;">Delete</div>
+              </div>
+            </div>
+            <div class="wf-box">
+              <strong>Siti Nurhaliza</strong> <span class="wf-tag">GPA 3.10</span><br />
+              Good Standing &bull; 24 hrs/wk
+              <div class="wf-row" style="margin-top:5px;">
+                <div class="wf-btn outline" style="padding:2px;font-size:9px;">Edit</div>
+                <div class="wf-btn outline-red" style="padding:2px;font-size:9px;">Delete</div>
+              </div>
+            </div>
+            <div class="wf-btn" style="margin-top:auto;">
+              + Add / Import Book from API
+              <span class="pin pin-abs">6</span>
+            </div>
+          </div>
+          <div class="wf-nav">
+            <div>Info</div>
+            <div>Calculate</div>
+            <div>Books</div>
+            <div class="active-admin">Admin</div>
+          </div>
+        </div>
+        <div class="annotations">
+          <h3>Annotations</h3>
+          <div class="ann-item"><span class="pin">1</span><div><strong>Export Summary PDF (Advanced):</strong> Generates PDF table of all student records.</div></div>
+          <div class="ann-item"><span class="pin">2</span><div><strong>Logout Button:</strong> Clears active admin session and returns to Screen 5.</div></div>
+          <div class="ann-item"><span class="pin">3</span><div><strong>Summary Counters:</strong> Shows live SQLite record and resource counts.</div></div>
+          <div class="ann-item"><span class="pin">4</span><div><strong>Tab Switcher:</strong> Switches between Student Records and Learning Resources CRUD.</div></div>
+          <div class="ann-item"><span class="pin">5</span><div><strong>Edit &amp; Delete Buttons:</strong> Runs SQLite <code>UPDATE</code> (dialog) and <code>DELETE</code> (confirm dialog).</div></div>
+          <div class="ann-item"><span class="pin">6</span><div><strong>Add / API Import (Advanced):</strong> Adds manual resource or imports live book from Open Library API into SQLite.</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
