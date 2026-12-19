@@ -320,14 +320,14 @@
       <div class="wireframe-layout">
         <div class="phone">
           <div class="wf-appbar">
-            <span>EduNest (SDG 4)</span>
+            <span>EduNest</span>
             <span class="pin">1</span>
           </div>
           <div class="wf-body">
             <div class="wf-box tint-red">
               <span class="pin pin-abs">2</span>
               <strong>SDG 4: Quality Education</strong><br />
-              Track GPA, plan study hours &amp; discover free learning books.
+              EduNest helps students check GPA, study hours, scholarships &amp; free textbooks.
             </div>
             <div class="wf-btn">
               Start GPA &amp; Study Calculator
@@ -384,8 +384,11 @@
               <span class="pin pin-abs">2</span>
               <div class="wf-label">Student Details</div>
               <div class="wf-input">Full Name *</div>
-              <div class="wf-input">Email Address *</div>
-              <div class="wf-input" style="background:#eef4fa;">Level: Degree &#9662; <span class="pin" style="float:right;">3</span></div>
+              <div class="wf-input">Email (e.g. ali@s.unikl.edu.my) *</div>
+              <div class="wf-row">
+                <div class="wf-input" style="background:#eef4fa;">Degree &#9662;</div>
+                <div class="wf-input" style="background:#eef4fa;">Sem 1-11 &#9662; <span class="pin" style="float:right;">3</span></div>
+              </div>
             </div>
             <div class="wf-box">
               <span class="pin pin-abs">4</span>
@@ -419,7 +422,7 @@
           <h3>Annotations</h3>
           <div class="ann-item"><span class="pin">1</span><div><strong>Reset Button:</strong> Clears all inputs for a fresh calculation.</div></div>
           <div class="ann-item"><span class="pin">2</span><div><strong>Student Form:</strong> Collects name &amp; email saved to <code>students</code> table.</div></div>
-          <div class="ann-item"><span class="pin">3</span><div><strong>Level Dropdown:</strong> Fixed choices (Foundation, Diploma, Degree, Postgrad).</div></div>
+          <div class="ann-item"><span class="pin">3</span><div><strong>Level &amp; Semester Dropdowns:</strong> Fixed choices for education level and Semester 1&ndash;11.</div></div>
           <div class="ann-item"><span class="pin">4</span><div><strong>Subject Rows:</strong> Dynamic rows for subject name, credit hours &amp; grade.</div></div>
           <div class="ann-item"><span class="pin">5</span><div><strong>Calculate &amp; Save:</strong> Validates form, computes GPA, study hours &amp; eligibility, saves to SQLite (CREATE), and opens Screen 3.</div></div>
           <div class="flow-note"><strong>Validation:</strong> Rejects blank fields or invalid email with clear error message.</div>
@@ -506,11 +509,12 @@
             </div>
             <div style="position:relative;">
               <span class="wf-tag">Cybersecurity</span>
-              <span class="wf-tag">Math</span>
-              <span class="wf-tag">Python</span>
+              <span class="wf-tag">Mobile</span>
+              <span class="wf-tag">AI</span>
               <span class="pin" style="float:right;">2</span>
             </div>
-            <div class="wf-box dashed" style="font-size:10px;text-align:center;">
+            <div style="font-size:9px;color:#333;">&#9745; Show readable online eBooks only</div>
+            <div class="wf-box dashed" style="font-size:9.5px;text-align:center;">
               <span class="pin pin-abs">3</span>
               [Loading Spinner / Error Alert Box]
             </div>
@@ -520,7 +524,11 @@
                 <div class="book-thumb" style="background:#2c4a6e;">BOOK</div>
                 <div>
                   <strong>Computer Security Basics</strong><br />
-                  D. Russell &bull; 1991
+                  D. Russell &bull; <span class="wf-tag green">Free</span>
+                  <div class="wf-row" style="margin-top:3px;">
+                    <div class="wf-btn outline" style="padding:1px;font-size:8.5px;">Details</div>
+                    <div class="wf-btn navy" style="padding:1px;font-size:8.5px;">Read</div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -546,7 +554,7 @@
           <div class="ann-item"><span class="pin">1</span><div><strong>Search Input &amp; Button:</strong> Fetches books from <code>openlibrary.org/search.json</code> via <code>http</code>.</div></div>
           <div class="ann-item"><span class="pin">2</span><div><strong>Quick Topic Tags:</strong> One-tap presets for popular study subjects.</div></div>
           <div class="ann-item"><span class="pin">3</span><div><strong>Loading / Error Area:</strong> Displays progress indicator or clear offline/empty error message.</div></div>
-          <div class="ann-item"><span class="pin">4</span><div><strong>Book Result Cards:</strong> Displays cover thumbnail, title, author, and publish year from JSON.</div></div>
+          <div class="ann-item"><span class="pin">4</span><div><strong>Book Cards (Details &amp; Read):</strong> Displays cover, access badge, live summary dialog (<strong>Details</strong>), and opens online reader (<strong>Read</strong>).</div></div>
           <div class="flow-note"><strong>SDG 4 Alignment:</strong> Gives free educational book discovery to all students.</div>
         </div>
       </div>
@@ -585,7 +593,7 @@
                 <span class="pin pin-abs">4</span>
               </div>
               <div style="font-size:9px;color:#555;text-align:center;margin-top:8px;">
-                SHA-256 hashed password verification
+                SHA-256 hashing &amp; 3-attempt lockout
               </div>
             </div>
           </div>

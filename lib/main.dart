@@ -17,14 +17,15 @@ class EduNestApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'EduNest - SDG 4',
+      title: 'EduNest',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFB8333A), // Muted SDG 4 Crimson
-          secondary: const Color(0xFF2C4A6E), // Calm Academic Navy
+          seedColor: const Color(0xFFB8333A),
+          secondary: const Color(0xFF2C4A6E),
         ),
         scaffoldBackgroundColor: const Color(0xFFF5F5F5),
+        dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
         useMaterial3: true,
       ),
       home: const MainNavigationScreen(),

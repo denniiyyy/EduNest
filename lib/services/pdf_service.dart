@@ -5,7 +5,7 @@ import 'package:printing/printing.dart';
 import '../models/academic_record_model.dart';
 
 class PdfService {
-  /// Export a single student's GPA & study plan report (User Page advanced feature)
+  // Export a single student's GPA and study plan report as PDF
   static Future<void> exportStudentResultPdf({
     required String studentName,
     required String educationLevel,
@@ -27,6 +27,7 @@ class PdfService {
             pw.SizedBox(height: 12),
             pw.Text('Student Name: $studentName'),
             pw.Text('Education Level: $educationLevel'),
+            pw.Text('Semester: ${record.semester}'),
             pw.Text('Date Generated: ${record.createdAt}'),
             pw.SizedBox(height: 16),
             pw.Text(
@@ -53,7 +54,7 @@ class PdfService {
     await Printing.layoutPdf(onLayout: (format) async => pdf.save());
   }
 
-  /// Export all student records summary (Admin Page advanced feature)
+  // Export all student records into a summary PDF table
   static Future<void> exportAdminSummaryPdf(
     List<AcademicRecordModel> records,
   ) async {
@@ -69,12 +70,13 @@ class PdfService {
           ),
           pw.SizedBox(height: 12),
           pw.TableHelper.fromTextArray(
-            headers: ['ID', 'Student', 'Subjects', 'GPA', 'Study Hrs', 'Status'],
+            headers: ['ID', 'Student', 'Semester', 'Subjects', 'GPA', 'Study Hrs', 'Status'],
             data: records
                 .map(
                   (r) => [
                     '${r.recordId ?? '-'}',
                     r.studentName ?? 'Student #${r.studentId}',
+                    r.semester,
                     '${r.totalSubjects}',
                     r.calculatedGpa.toStringAsFixed(2),
                     '${r.recommendedHours}',

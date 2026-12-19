@@ -84,7 +84,8 @@ class ResultScreen extends StatelessWidget {
             child: Column(
               children: [
                 Text(
-                  '$studentName ($educationLevel)',
+                  '$studentName ($educationLevel • ${record.semester})',
+                  textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 8),

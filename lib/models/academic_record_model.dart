@@ -2,6 +2,7 @@ class AcademicRecordModel {
   final int? recordId;
   final int studentId;
   final String? studentName; // Joined from students table for display
+  final String semester;
   final int totalSubjects;
   final int totalCredits;
   final double calculatedGpa;
@@ -13,6 +14,7 @@ class AcademicRecordModel {
     this.recordId,
     required this.studentId,
     this.studentName,
+    this.semester = 'Semester 1',
     required this.totalSubjects,
     required this.totalCredits,
     required this.calculatedGpa,
@@ -25,6 +27,7 @@ class AcademicRecordModel {
     return {
       'record_id': recordId,
       'student_id': studentId,
+      'semester': semester,
       'total_subjects': totalSubjects,
       'total_credits': totalCredits,
       'calculated_gpa': calculatedGpa,
@@ -39,6 +42,7 @@ class AcademicRecordModel {
       recordId: map['record_id'],
       studentId: map['student_id'],
       studentName: map['student_name'],
+      semester: (map['semester'] as String?) ?? 'Semester 1',
       totalSubjects: map['total_subjects'],
       totalCredits: map['total_credits'],
       calculatedGpa: (map['calculated_gpa'] as num).toDouble(),

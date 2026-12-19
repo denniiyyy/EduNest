@@ -19,6 +19,10 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   bool _isChecking = false;
   String? _errorMessage;
 
+  // Basic brute-force protection: lock for 15 seconds after 3 failed attempts
+  int _failedAttempts = 0;
+  DateTime? _lockUntil;
+
   @override
   void dispose() {
     _usernameController.dispose();
@@ -27,6 +31,16 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   }
 
   Future<void> _handleLogin() async {
+    // Check if login is temporarily locked
+    if (_lockUntil != null && DateTime.now().isBefore(_lockUntil!)) {
+      final secondsLeft = _lockUntil!.difference(DateTime.now()).inSeconds + 1;
+      setState(() {
+        _errorMessage =
+            'Too many failed attempts. Please wait $secondsLeft seconds and try again.';
+      });
+      return;
+    }
+
     final username = _usernameController.text.trim();
     final password = _passwordController.text;
 
@@ -47,11 +61,26 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
       if (!mounted) return;
 
       if (admin == null) {
-        setState(() {
-          _isChecking = false;
-          _errorMessage = 'Invalid username or password. Please try again.';
-        });
+        _failedAttempts++;
+        if (_failedAttempts >= 3) {
+          _lockUntil = DateTime.now().add(const Duration(seconds: 15));
+          _failedAttempts = 0;
+          setState(() {
+            _isChecking = false;
+            _errorMessage =
+                '3 failed attempts detected. Login locked for 15 seconds.';
+          });
+        } else {
+          final remaining = 3 - _failedAttempts;
+          setState(() {
+            _isChecking = false;
+            _errorMessage =
+                'Invalid username or password. ($remaining attempt(s) remaining)';
+          });
+        }
       } else {
+        _failedAttempts = 0;
+        _lockUntil = null;
         setState(() => _isChecking = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -201,7 +230,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Protected with SHA-256 password verification\n(Default demo account: admin / admin123)',
+                  'Protected with SHA-256 hashing & login attempt limit',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
                 ),

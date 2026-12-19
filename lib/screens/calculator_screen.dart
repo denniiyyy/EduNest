@@ -35,6 +35,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     'Postgraduate',
   ];
 
+  String _semester = 'Semester 1';
+  final List<String> _semesters = List.generate(
+    11,
+    (index) => 'Semester ${index + 1}',
+  );
+
   static const Map<String, double> _gradePoints = {
     'A': 4.00,
     'A-': 3.67,
@@ -98,6 +104,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     }
     setState(() {
       _educationLevel = 'Degree';
+      _semester = 'Semester 1';
       _subjects
         ..clear()
         ..add(_SubjectRowInput())
@@ -152,19 +159,20 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       final String eligibility = _determineEligibility(gpa);
       final String timestamp = DateTime.now().toString().substring(0, 16);
 
-      // 1. Insert student into SQLite `students` table
+      // 1. Reuse existing student by email or insert new row
       final student = StudentModel(
         name: _nameController.text.trim(),
         email: _emailController.text.trim(),
         educationLevel: _educationLevel,
         createdAt: timestamp,
       );
-      final studentId = await DatabaseHelper.instance.insertStudent(student);
+      final studentId = await DatabaseHelper.instance.getOrInsertStudent(student);
 
       // 2. Insert calculation result into SQLite `academic_records` table
       final record = AcademicRecordModel(
         studentId: studentId,
         studentName: student.name,
+        semester: _semester,
         totalSubjects: _subjects.length,
         totalCredits: totalCredits,
         calculatedGpa: double.parse(gpa.toStringAsFixed(2)),
@@ -178,6 +186,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         recordId: recordId,
         studentId: studentId,
         studentName: student.name,
+        semester: record.semester,
         totalSubjects: record.totalSubjects,
         totalCredits: record.totalCredits,
         calculatedGpa: record.calculatedGpa,
@@ -287,10 +296,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     keyboardType: TextInputType.emailAddress,
                     decoration: _outlinedInput('Email Address *', hint: 'e.g. ali@s.unikl.edu.my'),
                     validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
+                      final email = value?.trim() ?? '';
+                      if (email.isEmpty) {
                         return 'Email address is required.';
                       }
-                      if (!value.contains('@') || !value.contains('.')) {
+                      final emailPattern = RegExp(r'^[\w.-]+@[\w.-]+\.\w+$');
+                      if (!emailPattern.hasMatch(email)) {
                         return 'Please enter a valid email address.';
                       }
                       return null;
@@ -305,6 +316,17 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                         .toList(),
                     onChanged: (value) {
                       if (value != null) setState(() => _educationLevel = value);
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: _semester,
+                    decoration: _outlinedInput('Semester'),
+                    items: _semesters
+                        .map((sem) => DropdownMenuItem(value: sem, child: Text(sem)))
+                        .toList(),
+                    onChanged: (value) {
+                      if (value != null) setState(() => _semester = value);
                     },
                   ),
                 ],

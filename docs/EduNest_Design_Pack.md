@@ -60,7 +60,7 @@ University and college students—especially those from lower-income backgrounds
 ### 2.2 Functional Requirements
 * **User Module:**
   * View SDG 4 overview and curated learning resources from SQLite.
-  * Input student details (name, email, education level) and dynamic subject rows (subject name, credit hours, grade).
+  * Input student details (name, `@s.unikl.edu.my` email, education level, **semester 1–11**) and dynamic subject rows (subject name, credit hours, grade).
   * Perform calculation:
     * $\text{GPA} = \frac{\sum (\text{Grade Point} \times \text{Credit Hours})}{\sum \text{Credit Hours}}$
     * $\text{Recommended Weekly Study Hours} = \text{Total Credits} \times 2$ (adjusted $+4$ hrs if GPA $< 3.00$)
@@ -71,7 +71,7 @@ University and college students—especially those from lower-income backgrounds
       * GPA $< 2.50$ → *Academic Support Needed*
   * Display formatted calculation results and save to SQLite (`Create`).
   * Export individual result as a PDF document (**Advanced Feature 1**).
-  * Search free educational books via Open Library REST API (**Advanced Feature 2**).
+  * Search free readable educational books via Open Library REST API with quick topic filters (`Cybersecurity`, `Mobile Computing`, `Artificial Intelligence`, `Mathematics`, `Python`, `Study Skills`), in-app summary dialog, and online book reader (**Advanced Feature 2**).
 * **Admin Module:**
   * Authenticate using username and password verified against SHA-256 hash in SQLite.
   * View all saved student calculation records and curated learning resources (`Read`).
@@ -82,9 +82,9 @@ University and college students—especially those from lower-income backgrounds
   * Log out securely, clearing the active admin session state.
 
 ### 2.3 Non-Functional & Security Requirements *(Cybersecurity Focus)*
-* **Authentication Security:** Admin passwords are never stored in plaintext; they are hashed with **SHA-256** (`crypto` package) before database storage and comparison.
+* **Authentication Security:** Admin passwords are never stored in plaintext; they are hashed with **SHA-256** (`crypto` package) before database storage and comparison, protected by a **3-attempt login lockout (15-second cooldown)** against brute-force guessing.
 * **SQL Injection Prevention:** All SQLite queries use parameterized placeholders (`whereArgs: [...]`) instead of raw string concatenation.
-* **Input Validation:** Client-side validation rejects empty fields, malformed emails, and invalid numeric inputs, showing explicit error messages.
+* **Input Validation:** Client-side regex & numeric validation rejects empty fields, malformed emails, and invalid numeric inputs, showing explicit error messages.
 
 ---
 
@@ -152,9 +152,9 @@ flowchart TD
 ---
 
 ### Screen 1: SDG 4 Info & Learning Resources *(User — Info Page)*
-* **Header:** AppBar with app title **"EduNest (SDG 4)"** and subtle subtitle badge.
+* **Header:** AppBar with app title **"EduNest"** and Refresh icon button.
 * **Body:**
-  * **Section A — SDG 4 Mission Banner Card:** Displays SDG 4 icon, *"Quality Education"*, and a concise summary of how EduNest supports equitable learning.
+  * **Section A — SDG 4 Mission Banner Card:** Displays SDG 4 icon, *"SDG 4: Quality Education"*, and student-friendly EduNest mission summary.
   * **Section B — Quick Action Card:** Shortcut button *"Start GPA & Study Calculation"* that jumps directly to Tab 2.
   * **Section C — Curated Free Resources List:** Scrollable card list fetched from SQLite `learning_resources` showing resource title, category chip, author, and description.
 * **Navigation:** Bottom `NavigationBar` with 4 icons: **Info** *(active)*, **Calculate**, **Books API**, **Admin**.
@@ -170,7 +170,7 @@ flowchart TD
 ### Screen 2: GPA & Study Input Form *(User — Input Data & Calculation Trigger)*
 * **Header:** AppBar titled **"GPA & Study Calculator"** with a Reset icon button.
 * **Body:**
-  * **Section A — Student Profile Card:** Input fields for **Student Name**, **Email Address**, and **Education Level Dropdown** *(Foundation, Diploma, Degree, Postgraduate)*.
+  * **Section A — Student Profile Card:** Input fields for **Student Name**, **Email Address (`@s.unikl.edu.my`)**, **Education Level Dropdown** *(Foundation, Diploma, Degree, Postgraduate)*, and **Semester Dropdown** *(Semester 1 – Semester 11)*.
   * **Section B — Subject & Grade Rows:** Dynamic list of subject cards where each row contains **Subject Name**, **Credit Hours (1–6)**, **Grade Dropdown** *(A, A-, B+, B, B-, C+, C, D, F)*, and a remove icon; plus an **"+ Add Subject"** button.
   * **Section C — Validation Alert Area:** Inline red validation text below invalid/empty fields.
 * **Action / Footer:** Full-width primary button **"Calculate & Save Result"** above the persistent Bottom Navigation Bar.
@@ -202,9 +202,9 @@ flowchart TD
 ### Screen 4: Free Books Search *(User — Open Library REST API Advanced Feature)*
 * **Header:** AppBar titled **"Free Books (Open Library API)"**.
 * **Body:**
-  * **Section A — Search Bar & Quick Topic Chips:** Text input (*"Search subject, e.g., Cybersecurity, Math..."*) with Search icon button + quick-tap chips (`Cybersecurity`, `Mathematics`, `Python`, `Study Skills`).
-  * **Section B — Status / Error Feedback Area:** Loading spinner while fetching, or clear error box if offline / no results found.
-  * **Section C — Book Results List:** Scrollable cards showing **Book Cover Thumbnail**, **Title**, **Author**, and **First Publish Year** fetched live from `openlibrary.org/search.json`.
+  * **Section A — Search Bar, Quick Topic Chips & Filter:** Text input (*"Search subject..."*) with Search button + quick-tap chips (`Cybersecurity`, `Mobile Computing`, `Artificial Intelligence`, `Mathematics`, `Python`, `Study Skills`) + **"Show readable online eBooks only"** checkbox.
+  * **Section B — Status / Error Feedback Area:** Loading spinner while fetching, or clear error box if offline / no results found (10-second timeout).
+  * **Section C — Book Results List:** Scrollable cards showing **Book Cover Thumbnail**, **Title**, **Author**, **First Publish Year**, **Access Status Badge** (`Free to Read` / `Borrow / Preview`), **Details** button (fetches live summary dialog), and **Read** button (opens online book reader via `url_launcher`).
 * **Navigation:** Persistent Bottom `NavigationBar` (**Books API** active).
 * **Annotations:**
   1. **Search Input & Trigger Button:** Accepts user query and calls `BookApiService.searchBooks()`.
@@ -283,6 +283,7 @@ erDiagram
     ACADEMIC_RECORDS {
         INTEGER record_id PK
         INTEGER student_id FK
+        TEXT semester
         INTEGER total_subjects
         INTEGER total_credits
         REAL calculated_gpa
@@ -307,6 +308,7 @@ erDiagram
 3. **`academic_records`** — Stores each GPA & study-hour calculation linked to a student.
    * `record_id` (`INTEGER`, Primary Key, Autoincrement)
    * `student_id` (`INTEGER`, Not Null, **Foreign Key → `students.student_id`** `ON DELETE CASCADE`)
+   * `semester` (`TEXT`, Not Null, Default `'Semester 1'` — supports `Semester 1` to `Semester 11`)
    * `total_subjects` (`INTEGER`, Not Null)
    * `total_credits` (`INTEGER`, Not Null)
    * `calculated_gpa` (`REAL`, Not Null)

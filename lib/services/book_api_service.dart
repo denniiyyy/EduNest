@@ -23,18 +23,11 @@ class BookResource {
   bool get isFreeToRead => ebookAccess == 'public' && iaId != null;
   bool get hasOnlineReader => iaId != null;
 
-  /// Direct URL to read the book on Internet Archive (or Open Library page fallback)
+  // Build online reading link (Internet Archive reader or Open Library page)
   String get readUrl {
     if (iaId != null && iaId!.isNotEmpty) {
       return 'https://archive.org/details/$iaId';
     }
-    if (workKey != null && workKey!.isNotEmpty) {
-      return 'https://openlibrary.org$workKey';
-    }
-    return 'https://openlibrary.org/search?q=${Uri.encodeComponent(title)}';
-  }
-
-  String get openLibraryUrl {
     if (workKey != null && workKey!.isNotEmpty) {
       return 'https://openlibrary.org$workKey';
     }
@@ -75,7 +68,7 @@ class BookApiService {
       'https://openlibrary.org/search.json?q=${Uri.encodeComponent(query.trim())}$filterParam&limit=12',
     );
 
-    final response = await http.get(url);
+    final response = await http.get(url).timeout(const Duration(seconds: 10));
 
     if (response.statusCode == 200) {
       final data = jsonDecode(response.body) as Map<String, dynamic>;
@@ -88,7 +81,7 @@ class BookApiService {
     }
   }
 
-  /// Fetch full book description from Open Library Works API
+  // Fetch book summary from Open Library Works API
   static Future<String> fetchBookDescription(String? workKey) async {
     if (workKey == null || workKey.isEmpty) {
       return 'No summary available for this book. Tap "Read Book Online" below to open it on Open Library.';
@@ -96,7 +89,7 @@ class BookApiService {
 
     try {
       final url = Uri.parse('https://openlibrary.org$workKey.json');
-      final response = await http.get(url);
+      final response = await http.get(url).timeout(const Duration(seconds: 10));
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body) as Map<String, dynamic>;
         final desc = data['description'];
@@ -108,7 +101,7 @@ class BookApiService {
         }
       }
     } catch (_) {
-      // Fall through to clean fallback text
+      // Return fallback text if summary request fails
     }
 
     return 'No summary text is listed on Open Library for this edition. Tap "Read Book Online" below to preview or read the book directly.';

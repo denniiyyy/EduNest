@@ -80,117 +80,144 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final statusController = TextEditingController(
       text: record.eligibilityStatus,
     );
+    final semesters = List.generate(11, (i) => 'Semester ${i + 1}');
+    String selectedSemester =
+        semesters.contains(record.semester) ? record.semester : 'Semester 1';
     String? dialogError;
 
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: Text('Update Record #${record.recordId}'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Student: ${record.studentName ?? 'Student #${record.studentId}'}',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: gpaController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                    labelText: 'GPA (0.00 - 4.00)',
-                    border: OutlineInputBorder(),
-                    isDense: true,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: hoursController,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Recommended Study Hours / Week',
-                    border: OutlineInputBorder(),
-                    isDense: true,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: statusController,
-                  decoration: const InputDecoration(
-                    labelText: 'Eligibility Status',
-                    border: OutlineInputBorder(),
-                    isDense: true,
-                  ),
-                ),
-                if (dialogError != null) ...[
-                  const SizedBox(height: 8),
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) => AlertDialog(
+            title: Text('Update Record #${record.recordId}'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   Text(
-                    dialogError!,
-                    style: const TextStyle(color: Color(0xFFA61C1C), fontSize: 12),
+                    'Student: ${record.studentName ?? 'Student #${record.studentId}'}',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: selectedSemester,
+                    decoration: const InputDecoration(
+                      labelText: 'Semester',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    items: semesters
+                        .map((sem) => DropdownMenuItem(value: sem, child: Text(sem)))
+                        .toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        setDialogState(() => selectedSemester = value);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: gpaController,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(
+                      labelText: 'GPA (0.00 - 4.00)',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: hoursController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Recommended Study Hours / Week',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: statusController,
+                    decoration: const InputDecoration(
+                      labelText: 'Eligibility Status',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                  if (dialogError != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      dialogError!,
+                      style: const TextStyle(color: Color(0xFFA61C1C), fontSize: 12),
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                final newGpa = double.tryParse(gpaController.text.trim());
-                final newHours = int.tryParse(hoursController.text.trim());
-                final newStatus = statusController.text.trim();
-
-                if (newGpa == null || newGpa < 0 || newGpa > 4.0) {
-                  setDialogState(() => dialogError = 'GPA must be between 0.00 and 4.00.');
-                  return;
-                }
-                if (newHours == null || newHours < 1) {
-                  setDialogState(() => dialogError = 'Study hours must be at least 1.');
-                  return;
-                }
-                if (newStatus.isEmpty) {
-                  setDialogState(() => dialogError = 'Eligibility status cannot be empty.');
-                  return;
-                }
-
-                final updated = AcademicRecordModel(
-                  recordId: record.recordId,
-                  studentId: record.studentId,
-                  studentName: record.studentName,
-                  totalSubjects: record.totalSubjects,
-                  totalCredits: record.totalCredits,
-                  calculatedGpa: double.parse(newGpa.toStringAsFixed(2)),
-                  recommendedHours: newHours,
-                  eligibilityStatus: newStatus,
-                  createdAt: record.createdAt,
-                );
-                await DatabaseHelper.instance.updateAcademicRecord(updated);
-                if (!ctx.mounted) return;
-                Navigator.pop(ctx);
-                await _loadAllData();
-                if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Student record updated successfully!'),
-                    backgroundColor: Color(0xFF1E5631),
-                  ),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2C4A6E),
-                foregroundColor: Colors.white,
               ),
-              child: const Text('Save Changes'),
             ),
-          ],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  final newGpa = double.tryParse(gpaController.text.trim());
+                  final newHours = int.tryParse(hoursController.text.trim());
+                  final newStatus = statusController.text.trim();
+
+                  if (newGpa == null || newGpa < 0 || newGpa > 4.0) {
+                    setDialogState(() => dialogError = 'GPA must be between 0.00 and 4.00.');
+                    return;
+                  }
+                  if (newHours == null || newHours < 1) {
+                    setDialogState(() => dialogError = 'Study hours must be at least 1.');
+                    return;
+                  }
+                  if (newStatus.isEmpty) {
+                    setDialogState(() => dialogError = 'Eligibility status cannot be empty.');
+                    return;
+                  }
+
+                  final updated = AcademicRecordModel(
+                    recordId: record.recordId,
+                    studentId: record.studentId,
+                    studentName: record.studentName,
+                    semester: selectedSemester,
+                    totalSubjects: record.totalSubjects,
+                    totalCredits: record.totalCredits,
+                    calculatedGpa: double.parse(newGpa.toStringAsFixed(2)),
+                    recommendedHours: newHours,
+                    eligibilityStatus: newStatus,
+                    createdAt: record.createdAt,
+                  );
+                  await DatabaseHelper.instance.updateAcademicRecord(updated);
+                  if (!ctx.mounted) return;
+                  Navigator.pop(ctx);
+                  await _loadAllData();
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Student record updated successfully!'),
+                      backgroundColor: Color(0xFF1E5631),
+                    ),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF2C4A6E),
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text('Save Changes'),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      gpaController.dispose();
+      hoursController.dispose();
+      statusController.dispose();
+    }
   }
 
   Future<void> _confirmDeleteRecord(AcademicRecordModel record) async {
@@ -240,126 +267,133 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final descController = TextEditingController(text: existing?.description ?? '');
     String? dialogError;
 
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: Text(existing == null ? 'Add Learning Resource' : 'Update Resource'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: titleController,
-                  decoration: const InputDecoration(
-                    labelText: 'Title *',
-                    border: OutlineInputBorder(),
-                    isDense: true,
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) => AlertDialog(
+            title: Text(existing == null ? 'Add Learning Resource' : 'Update Resource'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: titleController,
+                    decoration: const InputDecoration(
+                      labelText: 'Title *',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: authorController,
-                  decoration: const InputDecoration(
-                    labelText: 'Author *',
-                    border: OutlineInputBorder(),
-                    isDense: true,
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: authorController,
+                    decoration: const InputDecoration(
+                      labelText: 'Author *',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: categoryController,
-                  decoration: const InputDecoration(
-                    labelText: 'Category *',
-                    border: OutlineInputBorder(),
-                    isDense: true,
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: categoryController,
+                    decoration: const InputDecoration(
+                      labelText: 'Category *',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: descController,
-                  maxLines: 3,
-                  decoration: const InputDecoration(
-                    labelText: 'Description *',
-                    border: OutlineInputBorder(),
-                    isDense: true,
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: descController,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      labelText: 'Description *',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
                   ),
-                ),
-                if (dialogError != null) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    dialogError!,
-                    style: const TextStyle(color: Color(0xFFA61C1C), fontSize: 12),
-                  ),
+                  if (dialogError != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      dialogError!,
+                      style: const TextStyle(color: Color(0xFFA61C1C), fontSize: 12),
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel'),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                if (titleController.text.trim().isEmpty ||
-                    authorController.text.trim().isEmpty ||
-                    categoryController.text.trim().isEmpty ||
-                    descController.text.trim().isEmpty) {
-                  setDialogState(() => dialogError = 'All fields are required.');
-                  return;
-                }
-
-                if (existing == null) {
-                  await DatabaseHelper.instance.insertLearningResource(
-                    LearningResourceModel(
-                      adminId: widget.admin.adminId ?? 1,
-                      title: titleController.text.trim(),
-                      author: authorController.text.trim(),
-                      category: categoryController.text.trim(),
-                      description: descController.text.trim(),
-                      createdAt: DateTime.now().toString().substring(0, 16),
-                    ),
-                  );
-                } else {
-                  await DatabaseHelper.instance.updateLearningResource(
-                    LearningResourceModel(
-                      resourceId: existing.resourceId,
-                      adminId: existing.adminId,
-                      title: titleController.text.trim(),
-                      author: authorController.text.trim(),
-                      category: categoryController.text.trim(),
-                      description: descController.text.trim(),
-                      createdAt: existing.createdAt,
-                    ),
-                  );
-                }
-
-                if (!ctx.mounted) return;
-                Navigator.pop(ctx);
-                await _loadAllData();
-                if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      existing == null
-                          ? 'New resource added to database!'
-                          : 'Resource updated successfully!',
-                    ),
-                    backgroundColor: const Color(0xFF1E5631),
-                  ),
-                );
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2C4A6E),
-                foregroundColor: Colors.white,
               ),
-              child: Text(existing == null ? 'Add Resource' : 'Update'),
             ),
-          ],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  if (titleController.text.trim().isEmpty ||
+                      authorController.text.trim().isEmpty ||
+                      categoryController.text.trim().isEmpty ||
+                      descController.text.trim().isEmpty) {
+                    setDialogState(() => dialogError = 'All fields are required.');
+                    return;
+                  }
+
+                  if (existing == null) {
+                    await DatabaseHelper.instance.insertLearningResource(
+                      LearningResourceModel(
+                        adminId: widget.admin.adminId ?? 1,
+                        title: titleController.text.trim(),
+                        author: authorController.text.trim(),
+                        category: categoryController.text.trim(),
+                        description: descController.text.trim(),
+                        createdAt: DateTime.now().toString().substring(0, 16),
+                      ),
+                    );
+                  } else {
+                    await DatabaseHelper.instance.updateLearningResource(
+                      LearningResourceModel(
+                        resourceId: existing.resourceId,
+                        adminId: existing.adminId,
+                        title: titleController.text.trim(),
+                        author: authorController.text.trim(),
+                        category: categoryController.text.trim(),
+                        description: descController.text.trim(),
+                        createdAt: existing.createdAt,
+                      ),
+                    );
+                  }
+
+                  if (!ctx.mounted) return;
+                  Navigator.pop(ctx);
+                  await _loadAllData();
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        existing == null
+                            ? 'New resource added to database!'
+                            : 'Resource updated successfully!',
+                      ),
+                      backgroundColor: const Color(0xFF1E5631),
+                    ),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF2C4A6E),
+                  foregroundColor: Colors.white,
+                ),
+                child: Text(existing == null ? 'Add Resource' : 'Update'),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
+      );
+    } finally {
+      titleController.dispose();
+      authorController.dispose();
+      categoryController.dispose();
+      descController.dispose();
+    }
   }
 
   Future<void> _confirmDeleteResource(LearningResourceModel item) async {
@@ -398,169 +432,236 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     }
   }
 
-  /// Admin Advanced Feature: Search Open Library API and import straight into SQLite
+  // Search Open Library API and import selected book into SQLite
   Future<void> _showApiImportDialog() async {
     final queryController = TextEditingController(text: 'Networking');
     List<BookResource> apiBooks = [];
     bool searching = false;
     String? err;
 
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('Import Book from Open Library API'),
-          content: SizedBox(
-            width: 340,
-            height: 360,
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: queryController,
-                        decoration: const InputDecoration(
-                          hintText: 'Search book topic...',
-                          border: OutlineInputBorder(),
-                          isDense: true,
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => StatefulBuilder(
+          builder: (ctx, setDialogState) => AlertDialog(
+            backgroundColor: Colors.white,
+            title: const Text('Import Book from Open Library API'),
+            content: SizedBox(
+              width: 340,
+              height: 380,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Currently saved in SQLite: ${_resources.length} resource(s)',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.grey.shade700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: queryController,
+                          decoration: const InputDecoration(
+                            hintText: 'Search book topic...',
+                            border: OutlineInputBorder(),
+                            isDense: true,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    ElevatedButton(
-                      onPressed: searching
-                          ? null
-                          : () async {
-                              setDialogState(() {
-                                searching = true;
-                                err = null;
-                              });
-                              try {
-                                final results = await BookApiService.searchBooks(
-                                  queryController.text,
-                                );
+                      const SizedBox(width: 6),
+                      ElevatedButton(
+                        onPressed: searching
+                            ? null
+                            : () async {
                                 setDialogState(() {
-                                  apiBooks = results;
-                                  searching = false;
-                                  if (results.isEmpty) {
-                                    err = 'No books found for that topic.';
-                                  }
+                                  searching = true;
+                                  err = null;
                                 });
-                              } catch (e) {
-                                setDialogState(() {
-                                  searching = false;
-                                  err = 'API Error: $e';
-                                });
-                              }
-                            },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF2C4A6E),
-                        foregroundColor: Colors.white,
-                      ),
-                      child: const Text('Go'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                if (err != null)
-                  Text(
-                    err!,
-                    style: const TextStyle(color: Color(0xFFA61C1C), fontSize: 12),
-                  ),
-                Expanded(
-                  child: searching
-                      ? const Center(child: CircularProgressIndicator())
-                      : apiBooks.isEmpty
-                          ? const Center(
-                              child: Text(
-                                'Tap "Go" to fetch books from Open Library API, then tap "Import" to save into SQLite.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: 12.5),
-                              ),
-                            )
-                          : ListView.builder(
-                              itemCount: apiBooks.length,
-                              itemBuilder: (_, i) {
-                                final book = apiBooks[i];
-                                return Container(
-                                  margin: const EdgeInsets.only(bottom: 8),
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.grey.shade500),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              book.title,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 12.5,
-                                              ),
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                            Text(
-                                              book.author,
-                                              style: const TextStyle(fontSize: 11.5),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      TextButton(
-                                        onPressed: () async {
-                                          await DatabaseHelper.instance
-                                              .insertLearningResource(
-                                            LearningResourceModel(
-                                              adminId: widget.admin.adminId ?? 1,
-                                              title: book.title,
-                                              author: book.author,
-                                              category: 'API Import',
-                                              description:
-                                                  'Imported from Open Library API${book.firstPublishYear != null ? ' (Published ${book.firstPublishYear})' : ''}.',
-                                              createdAt: DateTime.now()
-                                                  .toString()
-                                                  .substring(0, 16),
-                                            ),
-                                          );
-                                          if (!ctx.mounted) return;
-                                          Navigator.pop(ctx);
-                                          await _loadAllData();
-                                          if (!mounted) return;
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                'Imported "${book.title}" into SQLite!',
-                                              ),
-                                              backgroundColor: const Color(0xFF1E5631),
-                                            ),
-                                          );
-                                        },
-                                        child: const Text('Import'),
-                                      ),
-                                    ],
-                                  ),
-                                );
+                                try {
+                                  final results = await BookApiService.searchBooks(
+                                    queryController.text,
+                                    readableOnly: true,
+                                  );
+                                  setDialogState(() {
+                                    apiBooks = results;
+                                    searching = false;
+                                    if (results.isEmpty) {
+                                      err = 'No books found for that topic.';
+                                    }
+                                  });
+                                } catch (e) {
+                                  setDialogState(() {
+                                    searching = false;
+                                    err = 'API Error: $e';
+                                  });
+                                }
                               },
-                            ),
-                ),
-              ],
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF2C4A6E),
+                          foregroundColor: Colors.white,
+                        ),
+                        child: const Text('Go'),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  if (err != null)
+                    Text(
+                      err!,
+                      style: const TextStyle(color: Color(0xFFA61C1C), fontSize: 12),
+                    ),
+                  Expanded(
+                    child: searching
+                        ? const Center(child: CircularProgressIndicator())
+                        : apiBooks.isEmpty
+                            ? const Center(
+                                child: Text(
+                                  'Tap "Go" to fetch books from Open Library API.\nImported books appear in your Resources list (and User Info tab) where you can Edit or Delete them.',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(fontSize: 12.5),
+                                ),
+                              )
+                            : ListView.builder(
+                                itemCount: apiBooks.length,
+                                itemBuilder: (_, i) {
+                                  final book = apiBooks[i];
+                                  final existingIndex = _resources.indexWhere(
+                                    (r) =>
+                                        r.title.toLowerCase() ==
+                                        book.title.toLowerCase(),
+                                  );
+                                  final bool isAlreadyAdded = existingIndex != -1;
+
+                                  return Container(
+                                    margin: const EdgeInsets.only(bottom: 8),
+                                    padding: const EdgeInsets.all(8),
+                                    decoration: BoxDecoration(
+                                      color: isAlreadyAdded
+                                          ? const Color(0xFFEDF7F0)
+                                          : Colors.white,
+                                      border: Border.all(
+                                        color: isAlreadyAdded
+                                            ? const Color(0xFF1E5631)
+                                            : Colors.grey.shade500,
+                                      ),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                book.title,
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 12.5,
+                                                ),
+                                                maxLines: 2,
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                              Text(
+                                                book.author,
+                                                style: const TextStyle(fontSize: 11.5),
+                                              ),
+                                              if (isAlreadyAdded)
+                                                const Text(
+                                                  'Already in Resources',
+                                                  style: TextStyle(
+                                                    fontSize: 10.5,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Color(0xFF1E5631),
+                                                  ),
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                        if (isAlreadyAdded)
+                                          TextButton(
+                                            onPressed: () async {
+                                              final resId =
+                                                  _resources[existingIndex].resourceId;
+                                              if (resId != null) {
+                                                await DatabaseHelper.instance
+                                                    .deleteLearningResource(resId);
+                                                await _loadAllData();
+                                                setDialogState(() {});
+                                                if (!mounted) return;
+                                                ScaffoldMessenger.of(context)
+                                                    .showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      'Removed "${book.title}" from Resources.',
+                                                    ),
+                                                  ),
+                                                );
+                                              }
+                                            },
+                                            style: TextButton.styleFrom(
+                                              foregroundColor: const Color(0xFFA61C1C),
+                                            ),
+                                            child: const Text('Remove'),
+                                          )
+                                        else
+                                          TextButton(
+                                            onPressed: () async {
+                                              await DatabaseHelper.instance
+                                                  .insertLearningResource(
+                                                LearningResourceModel(
+                                                  adminId: widget.admin.adminId ?? 1,
+                                                  title: book.title,
+                                                  author: book.author,
+                                                  category: 'API Import',
+                                                  description:
+                                                      'Imported from Open Library API${book.firstPublishYear != null ? ' (Published ${book.firstPublishYear})' : ''}.',
+                                                  createdAt: DateTime.now()
+                                                      .toString()
+                                                      .substring(0, 16),
+                                                ),
+                                              );
+                                              await _loadAllData();
+                                              setDialogState(() {});
+                                              if (!mounted) return;
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    'Imported "${book.title}" into Resources!',
+                                                  ),
+                                                  backgroundColor:
+                                                      const Color(0xFF1E5631),
+                                                ),
+                                              );
+                                            },
+                                            child: const Text('Import'),
+                                          ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                  ),
+                ],
+              ),
             ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Close'),
+              ),
+            ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Close'),
-            ),
-          ],
         ),
-      ),
-    );
+      );
+    } finally {
+      queryController.dispose();
+    }
   }
 
   @override
@@ -814,7 +915,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   style: const TextStyle(fontSize: 12.5),
                 ),
                 Text(
-                  'Subjects: ${r.totalSubjects}  |  Credits: ${r.totalCredits}  |  ${r.createdAt}',
+                  '${r.semester}  |  Subjects: ${r.totalSubjects}  |  Credits: ${r.totalCredits}  |  ${r.createdAt}',
                   style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
                 ),
                 const SizedBox(height: 8),

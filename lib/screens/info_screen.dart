@@ -35,7 +35,7 @@ class _InfoScreenState extends State<InfoScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('EduNest (SDG 4)'),
+        title: const Text('EduNest'),
         backgroundColor: const Color(0xFFB8333A),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -81,7 +81,7 @@ class _InfoScreenState extends State<InfoScreen> {
                   ),
                   SizedBox(height: 8),
                   Text(
-                    'EduNest supports inclusive and equitable quality education by helping students track GPA, plan weekly study hours, check scholarship eligibility, and discover free textbooks.',
+                    'EduNest is a platform that helps students with their studies. It allows students to check their GPA, record their weekly study hours, see if they are eligible for scholarships, and find free textbooks. The main goal is to make education easier and more accessible for everyone.',
                     style: TextStyle(fontSize: 13.5, height: 1.4),
                   ),
                 ],

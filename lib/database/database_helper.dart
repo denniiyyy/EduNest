@@ -16,11 +16,11 @@ class DatabaseHelper {
 
   Future<Database> get database async {
     if (_database != null) return _database!;
-    _database = await _initDB('edureach_sdg4.db');
+    _database = await _initDB('edunest.db');
     return _database!;
   }
 
-  /// Hash password using SHA-256 (basic security practice for admin login)
+  // Hash password with SHA-256 before storing or checking admin login
   static String hashPassword(String password) {
     final bytes = utf8.encode(password);
     return sha256.convert(bytes).toString();
@@ -32,13 +32,22 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onConfigure: (db) async {
         // Enable SQLite foreign key constraints
         await db.execute('PRAGMA foreign_keys = ON');
       },
       onCreate: _createDB,
+      onUpgrade: _upgradeDB,
     );
+  }
+
+  Future<void> _upgradeDB(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute(
+        "ALTER TABLE academic_records ADD COLUMN semester TEXT NOT NULL DEFAULT 'Semester 1'",
+      );
+    }
   }
 
   Future<void> _createDB(Database db, int version) async {
@@ -68,6 +77,7 @@ class DatabaseHelper {
       CREATE TABLE academic_records (
         record_id INTEGER PRIMARY KEY AUTOINCREMENT,
         student_id INTEGER NOT NULL,
+        semester TEXT NOT NULL DEFAULT 'Semester 1',
         total_subjects INTEGER NOT NULL,
         total_credits INTEGER NOT NULL,
         calculated_gpa REAL NOT NULL,
@@ -135,6 +145,34 @@ class DatabaseHelper {
   }
 
   // ==================== STUDENTS CRUD ====================
+
+  // Reuse existing student by email (1 student -> many academic records)
+  Future<int> getOrInsertStudent(StudentModel student) async {
+    final db = await database;
+    final normalizedEmail = student.email.trim().toLowerCase();
+    final existing = await db.query(
+      'students',
+      where: 'LOWER(email) = ?',
+      whereArgs: [normalizedEmail],
+      limit: 1,
+    );
+
+    if (existing.isNotEmpty) {
+      final existingId = existing.first['student_id'] as int;
+      await db.update(
+        'students',
+        {
+          'name': student.name.trim(),
+          'education_level': student.educationLevel,
+        },
+        where: 'student_id = ?',
+        whereArgs: [existingId],
+      );
+      return existingId;
+    }
+
+    return await db.insert('students', student.toMap());
+  }
 
   Future<int> insertStudent(StudentModel student) async {
     final db = await database;
