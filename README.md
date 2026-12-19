@@ -29,9 +29,9 @@ EduNest is an Android mobile application built with **Flutter / Dart** and **SQL
 ## Database Schema (SQLite — 4 Related Tables)
 
 - `admins` — Admin login accounts (`admin_id`, `username`, `password_hash`, `full_name`)
-- `students` — Student profiles (`student_id`, `name`, `email`, `education_level`, `created_at`)
-- `academic_records` — GPA & study calculations (`record_id`, `student_id` FK → `students`, `total_subjects`, `total_credits`, `calculated_gpa`, `recommended_hours`, `eligibility_status`, `created_at`)
-- `learning_resources` — Curated & API-imported study resources (`resource_id`, `admin_id` FK → `admins`, `title`, `author`, `category`, `description`, `created_at`)
+- `students` — Student profiles (`student_id`, `name`, `student_code`, `education_level`, `created_at`)
+- `academic_records` — GPA & study calculations (`record_id`, `student_id` FK → `students`, `semester`, `subjects_summary`, `total_subjects`, `total_credits`, `calculated_gpa`, `recommended_hours`, `eligibility_status`, `created_at`)
+- `learning_resources` — Curated & API-imported study resources (`resource_id`, `admin_id` FK → `admins`, `title`, `author`, `category`, `description`, `resource_url`, `created_at`)
 
 ---
 

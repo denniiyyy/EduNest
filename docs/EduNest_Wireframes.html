@@ -384,7 +384,7 @@
               <span class="pin pin-abs">2</span>
               <div class="wf-label">Student Details</div>
               <div class="wf-input">Full Name *</div>
-              <div class="wf-input">Email (e.g. ali@s.unikl.edu.my) *</div>
+              <div class="wf-input">Student ID (e.g. 52213124001) *</div>
               <div class="wf-row">
                 <div class="wf-input" style="background:#eef4fa;">Degree &#9662;</div>
                 <div class="wf-input" style="background:#eef4fa;">Sem 1-11 &#9662; <span class="pin" style="float:right;">3</span></div>
@@ -421,11 +421,11 @@
         <div class="annotations">
           <h3>Annotations</h3>
           <div class="ann-item"><span class="pin">1</span><div><strong>Reset Button:</strong> Clears all inputs for a fresh calculation.</div></div>
-          <div class="ann-item"><span class="pin">2</span><div><strong>Student Form:</strong> Collects name &amp; email saved to <code>students</code> table.</div></div>
+          <div class="ann-item"><span class="pin">2</span><div><strong>Student Form:</strong> Collects name &amp; numeric Student ID saved in <code>students</code> table.</div></div>
           <div class="ann-item"><span class="pin">3</span><div><strong>Level &amp; Semester Dropdowns:</strong> Fixed choices for education level and Semester 1&ndash;11.</div></div>
           <div class="ann-item"><span class="pin">4</span><div><strong>Subject Rows:</strong> Dynamic rows for subject name, credit hours &amp; grade.</div></div>
           <div class="ann-item"><span class="pin">5</span><div><strong>Calculate &amp; Save:</strong> Validates form, computes GPA, study hours &amp; eligibility, saves to SQLite (CREATE), and opens Screen 3.</div></div>
-          <div class="flow-note"><strong>Validation:</strong> Rejects blank fields or invalid email with clear error message.</div>
+          <div class="flow-note"><strong>Validation:</strong> Rejects blank fields or invalid numeric Student ID with clear error message.</div>
         </div>
       </div>
     </div>

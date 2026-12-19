@@ -58,11 +58,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     if (q.isEmpty) return _records;
     return _records.where((r) {
       final name = (r.studentName ?? '').toLowerCase();
-      final email = (r.studentEmail ?? '').toLowerCase();
+      final code = (r.studentCode ?? '').toLowerCase();
       final sem = r.semester.toLowerCase();
       final level = (r.educationLevel ?? '').toLowerCase();
       return name.contains(q) ||
-          email.contains(q) ||
+          code.contains(q) ||
           sem.contains(q) ||
           level.contains(q);
     }).toList();
@@ -214,7 +214,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     recordId: record.recordId,
                     studentId: record.studentId,
                     studentName: record.studentName,
-                    studentEmail: record.studentEmail,
+                    studentCode: record.studentCode,
                     educationLevel: record.educationLevel,
                     semester: selectedSemester,
                     subjectsSummary: record.subjectsSummary,
@@ -879,7 +879,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 controller: _recordSearchController,
                 onChanged: (val) => setState(() => _searchQuery = val),
                 decoration: InputDecoration(
-                  hintText: 'Search by student name, email, or semester...',
+                  hintText: 'Search by student name, ID, or semester...',
                   prefixIcon: const Icon(Icons.search, size: 20),
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
@@ -1032,10 +1032,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     ),
                   ],
                 ),
-                if (r.studentEmail != null && r.studentEmail!.isNotEmpty) ...[
+                if (r.studentCode != null && r.studentCode!.isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
-                    '${r.studentEmail}  •  ${r.educationLevel ?? 'Degree'}',
+                    'ID: ${r.studentCode}  •  ${r.educationLevel ?? 'Degree'}',
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.grey.shade800,

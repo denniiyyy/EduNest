@@ -20,13 +20,13 @@ class ResultScreen extends StatelessWidget {
 
   String _getRecommendation(double gpa) {
     if (gpa >= 3.50) {
-      return 'Excellent academic performance! Maintain at least 2 study hours per credit weekly and apply for full merit scholarships under SDG 4 support programs.';
+      return 'Great job! Keep up your good study routine and stay consistent, and consider applying for merit scholarships to support your studies.';
     } else if (gpa >= 3.00) {
-      return 'Good standing! Focus on strengthening core technical subjects to reach 3.50+ for Dean\'s List and wider scholarship opportunities.';
+      return 'You are doing well. Put a bit more focus on your tougher subjects to push your GPA above 3.50 for the Dean\'s List and more scholarship options.';
     } else if (gpa >= 2.50) {
-      return 'You passed, but extra weekly revision (+4 hrs/week included in your plan) and peer study groups are strongly recommended. Use the Free Books tab for extra references.';
+      return 'You passed, but adding 4 extra study hours each week and studying with classmates will help improve your grades. You can look up free reference books in the Books tab to help with your revision.';
     } else {
-      return 'Academic support is recommended. Meet your academic advisor, follow the weekly study plan closely, and utilize free Open Library textbooks to strengthen fundamentals.';
+      return 'You may need extra help with your coursework. Try talking to your lecturer or advisor, follow your weekly study hours closely, and use the free books in this app to review key topics.';
     }
   }
 
@@ -98,6 +98,14 @@ class ResultScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                 ),
+                if (record.studentCode != null &&
+                    record.studentCode!.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    'Student ID: ${record.studentCode}',
+                    style: TextStyle(fontSize: 12, color: Colors.grey.shade800),
+                  ),
+                ],
                 const SizedBox(height: 8),
                 const Text(
                   'SEMESTER GPA',
@@ -271,7 +279,7 @@ class ResultScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  'SDG 4 Study Recommendation',
+                  'Study Recommendation',
                   style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 6),

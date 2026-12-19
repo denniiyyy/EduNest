@@ -25,7 +25,7 @@ class CalculatorScreen extends StatefulWidget {
 class _CalculatorScreenState extends State<CalculatorScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
+  final _studentIdController = TextEditingController();
 
   String _educationLevel = 'Degree';
   final List<String> _levels = const [
@@ -69,7 +69,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   @override
   void dispose() {
     _nameController.dispose();
-    _emailController.dispose();
+    _studentIdController.dispose();
     for (final s in _subjects) {
       s.dispose();
     }
@@ -101,7 +101,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   void _resetForm() {
     _formKey.currentState?.reset();
     _nameController.clear();
-    _emailController.clear();
+    _studentIdController.clear();
     for (final s in _subjects) {
       s.dispose();
     }
@@ -181,10 +181,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       final String timestamp = DateTime.now().toString().substring(0, 16);
       final String subjectsSummary = subjectLines.join('\n');
 
-      // 1. Reuse existing student by email or insert new row
+      // 1. Reuse existing student by Student ID or insert new row
       final student = StudentModel(
         name: _nameController.text.trim(),
-        email: _emailController.text.trim(),
+        studentCode: _studentIdController.text.trim(),
         educationLevel: _educationLevel,
         createdAt: timestamp,
       );
@@ -195,7 +195,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       final record = AcademicRecordModel(
         studentId: studentId,
         studentName: student.name,
-        studentEmail: student.email,
+        studentCode: student.studentCode,
         educationLevel: student.educationLevel,
         semester: _semester,
         subjectsSummary: subjectsSummary,
@@ -213,7 +213,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         recordId: recordId,
         studentId: studentId,
         studentName: student.name,
-        studentEmail: student.email,
+        studentCode: student.studentCode,
         educationLevel: student.educationLevel,
         semester: record.semester,
         subjectsSummary: record.subjectsSummary,
@@ -226,8 +226,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       );
 
       // 3. Look up all saved semesters for this student to compute overall CGPA
-      final allStudentRecords =
-          await DatabaseHelper.instance.getRecordsByStudentEmail(student.email);
+      final allStudentRecords = await DatabaseHelper.instance
+          .getRecordsByStudentCode(student.studentCode);
       final double overallCgpa = _computeCgpa(allStudentRecords);
 
       if (!mounted) return;
@@ -265,8 +265,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
   // Popup dialog for students to check their saved past semesters and overall CGPA
   Future<void> _showStudentHistoryDialog() async {
-    final lookupEmailController =
-        TextEditingController(text: _emailController.text.trim());
+    final lookupIdController =
+        TextEditingController(text: _studentIdController.text.trim());
     List<AcademicRecordModel> foundRecords = [];
     bool searched = false;
     String? errorText;
@@ -295,10 +295,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                       children: [
                         Expanded(
                           child: TextField(
-                            controller: lookupEmailController,
-                            keyboardType: TextInputType.emailAddress,
+                            controller: lookupIdController,
+                            keyboardType: TextInputType.number,
                             decoration: const InputDecoration(
-                              hintText: 'Enter your @s.unikl.edu.my email',
+                              hintText: 'Enter Student ID (e.g. 52213124001)',
                               border: OutlineInputBorder(),
                               isDense: true,
                             ),
@@ -307,22 +307,23 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                         const SizedBox(width: 6),
                         ElevatedButton(
                           onPressed: () async {
-                            final email = lookupEmailController.text.trim();
-                            if (email.isEmpty || !email.contains('@')) {
+                            final studentCode = lookupIdController.text.trim();
+                            if (!RegExp(r'^\d{6,12}$').hasMatch(studentCode)) {
                               setDialogState(() {
-                                errorText = 'Please enter a valid student email.';
+                                errorText =
+                                    'Please enter a valid numeric Student ID (6-12 digits).';
                                 foundRecords = [];
                                 searched = true;
                               });
                               return;
                             }
                             final rows = await DatabaseHelper.instance
-                                .getRecordsByStudentEmail(email);
+                                .getRecordsByStudentCode(studentCode);
                             setDialogState(() {
                               foundRecords = rows;
                               searched = true;
                               errorText = rows.isEmpty
-                                  ? 'No saved records found for "$email".'
+                                  ? 'No saved records found for Student ID "$studentCode".'
                                   : null;
                             });
                           },
@@ -367,7 +368,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                       child: !searched
                           ? const Center(
                               child: Text(
-                                'Enter your student email and tap "Check" to view your saved semester results and overall CGPA.',
+                                'Enter your Student ID and tap "Check" to view your saved semester results and overall CGPA.',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(fontSize: 12.5),
                               ),
@@ -453,7 +454,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         ),
       );
     } finally {
-      lookupEmailController.dispose();
+      lookupIdController.dispose();
     }
   }
 
@@ -546,20 +547,19 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
+                    controller: _studentIdController,
+                    keyboardType: TextInputType.number,
                     decoration: _outlinedInput(
-                      'Email Address *',
-                      hint: 'e.g. ali@s.unikl.edu.my',
+                      'Student ID *',
+                      hint: 'e.g. 52213124001',
                     ),
                     validator: (value) {
-                      final email = value?.trim() ?? '';
-                      if (email.isEmpty) {
-                        return 'Email address is required.';
+                      final studentCode = value?.trim() ?? '';
+                      if (studentCode.isEmpty) {
+                        return 'Student ID is required.';
                       }
-                      final emailPattern = RegExp(r'^[\w.-]+@[\w.-]+\.\w+$');
-                      if (!emailPattern.hasMatch(email)) {
-                        return 'Please enter a valid email address.';
+                      if (!RegExp(r'^\d{6,12}$').hasMatch(studentCode)) {
+                        return 'Enter a valid numeric Student ID (6-12 digits).';
                       }
                       return null;
                     },

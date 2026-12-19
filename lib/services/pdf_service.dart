@@ -30,8 +30,8 @@ class PdfService {
           pw.Divider(),
           pw.SizedBox(height: 10),
           pw.Text('Student Name: $studentName'),
-          if (record.studentEmail != null && record.studentEmail!.isNotEmpty)
-            pw.Text('Student Email: ${record.studentEmail}'),
+          if (record.studentCode != null && record.studentCode!.isNotEmpty)
+            pw.Text('Student ID: ${record.studentCode}'),
           pw.Text('Education Level: $educationLevel'),
           pw.Text('Semester: ${record.semester}'),
           pw.Text('Date Generated: ${record.createdAt}'),
@@ -90,7 +90,7 @@ class PdfService {
           pw.SizedBox(height: 12),
           pw.TableHelper.fromTextArray(
             headers: [
-              'ID',
+              'Student ID',
               'Student',
               'Level',
               'Semester',
@@ -101,7 +101,9 @@ class PdfService {
             data: records
                 .map(
                   (r) => [
-                    '${r.recordId ?? '-'}',
+                    (r.studentCode != null && r.studentCode!.isNotEmpty)
+                        ? r.studentCode!
+                        : '#${r.recordId ?? '-'}',
                     r.studentName ?? 'Student #${r.studentId}',
                     r.educationLevel ?? '-',
                     r.semester,

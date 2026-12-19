@@ -10,7 +10,7 @@ void main() {
       recordId: 1,
       studentId: 1,
       studentName: 'Ali Bin Ahmad',
-      studentEmail: 'ali@s.unikl.edu.my',
+      studentCode: '52213124001',
       educationLevel: 'Degree',
       semester: 'Semester 2',
       subjectsSummary: 'Mobile Computing | 3 Cr | A (4.00)',
@@ -35,6 +35,7 @@ void main() {
     );
 
     expect(find.text('3.65 / 4.00'), findsOneWidget);
+    expect(find.text('Student ID: 52213124001'), findsOneWidget);
     expect(find.text('Overall CGPA: 3.58 (2 saved semester(s))'), findsOneWidget);
     expect(find.text('Mobile Computing | 3 Cr | A (4.00)'), findsOneWidget);
     expect(find.text('15 Credits'), findsOneWidget);

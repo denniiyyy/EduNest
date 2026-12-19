@@ -2,7 +2,7 @@ class AcademicRecordModel {
   final int? recordId;
   final int studentId;
   final String? studentName; // Joined from students table
-  final String? studentEmail; // Joined from students table
+  final String? studentCode; // Joined from students table
   final String? educationLevel; // Joined from students table
   final String semester;
   final String subjectsSummary;
@@ -17,7 +17,7 @@ class AcademicRecordModel {
     this.recordId,
     required this.studentId,
     this.studentName,
-    this.studentEmail,
+    this.studentCode,
     this.educationLevel,
     this.semester = 'Semester 1',
     this.subjectsSummary = '',
@@ -49,7 +49,7 @@ class AcademicRecordModel {
       recordId: map['record_id'],
       studentId: map['student_id'],
       studentName: map['student_name'] as String?,
-      studentEmail: map['student_email'] as String?,
+      studentCode: map['student_code'] as String?,
       educationLevel: map['education_level'] as String?,
       semester: (map['semester'] as String?) ?? 'Semester 1',
       subjectsSummary: (map['subjects_summary'] as String?) ?? '',

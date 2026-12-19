@@ -32,7 +32,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 3,
+      version: 4,
       onConfigure: (db) async {
         // Enable SQLite foreign key constraints
         await db.execute('PRAGMA foreign_keys = ON');
@@ -56,6 +56,25 @@ class DatabaseHelper {
         "ALTER TABLE learning_resources ADD COLUMN resource_url TEXT NOT NULL DEFAULT ''",
       );
     }
+    if (oldVersion < 4) {
+      await db.execute('PRAGMA foreign_keys = OFF');
+      await db.execute('''
+        CREATE TABLE students_new (
+          student_id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL,
+          student_code TEXT NOT NULL,
+          education_level TEXT NOT NULL,
+          created_at TEXT NOT NULL
+        )
+      ''');
+      await db.execute('''
+        INSERT INTO students_new (student_id, name, student_code, education_level, created_at)
+        SELECT student_id, name, email, education_level, created_at FROM students
+      ''');
+      await db.execute('DROP TABLE students');
+      await db.execute('ALTER TABLE students_new RENAME TO students');
+      await db.execute('PRAGMA foreign_keys = ON');
+    }
   }
 
   Future<void> _createDB(Database db, int version) async {
@@ -74,7 +93,7 @@ class DatabaseHelper {
       CREATE TABLE students (
         student_id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
-        email TEXT NOT NULL,
+        student_code TEXT NOT NULL,
         education_level TEXT NOT NULL,
         created_at TEXT NOT NULL
       )
@@ -158,14 +177,14 @@ class DatabaseHelper {
 
   // ==================== STUDENTS CRUD ====================
 
-  // Reuse existing student by email (1 student -> many academic records)
+  // Reuse existing student by Student ID (1 student -> many academic records)
   Future<int> getOrInsertStudent(StudentModel student) async {
     final db = await database;
-    final normalizedEmail = student.email.trim().toLowerCase();
+    final code = student.studentCode.trim();
     final existing = await db.query(
       'students',
-      where: 'LOWER(email) = ?',
-      whereArgs: [normalizedEmail],
+      where: 'student_code = ?',
+      whereArgs: [code],
       limit: 1,
     );
 
@@ -207,7 +226,7 @@ class DatabaseHelper {
   Future<List<AcademicRecordModel>> getAllAcademicRecords() async {
     final db = await database;
     final maps = await db.rawQuery('''
-      SELECT ar.*, s.name AS student_name, s.email AS student_email, s.education_level AS education_level
+      SELECT ar.*, s.name AS student_name, s.student_code AS student_code, s.education_level AS education_level
       FROM academic_records ar
       INNER JOIN students s ON ar.student_id = s.student_id
       ORDER BY ar.record_id DESC
@@ -215,16 +234,16 @@ class DatabaseHelper {
     return maps.map((m) => AcademicRecordModel.fromMap(m)).toList();
   }
 
-  // Look up all saved semesters for a student by email (used for Past Semesters & CGPA)
-  Future<List<AcademicRecordModel>> getRecordsByStudentEmail(String email) async {
+  // Look up all saved semesters for a student by Student ID (used for Past Semesters & CGPA)
+  Future<List<AcademicRecordModel>> getRecordsByStudentCode(String studentCode) async {
     final db = await database;
     final maps = await db.rawQuery('''
-      SELECT ar.*, s.name AS student_name, s.email AS student_email, s.education_level AS education_level
+      SELECT ar.*, s.name AS student_name, s.student_code AS student_code, s.education_level AS education_level
       FROM academic_records ar
       INNER JOIN students s ON ar.student_id = s.student_id
-      WHERE LOWER(s.email) = ?
+      WHERE s.student_code = ?
       ORDER BY ar.record_id DESC
-    ''', [email.trim().toLowerCase()]);
+    ''', [studentCode.trim()]);
     return maps.map((m) => AcademicRecordModel.fromMap(m)).toList();
   }
 

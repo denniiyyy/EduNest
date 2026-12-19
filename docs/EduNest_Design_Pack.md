@@ -60,7 +60,8 @@ University and college students—especially those from lower-income backgrounds
 ### 2.2 Functional Requirements
 * **User Module:**
   * View SDG 4 overview and curated learning resources from SQLite.
-  * Input student details (name, `@s.unikl.edu.my` email, education level, **semester 1–11**) and dynamic subject rows (subject name, credit hours, grade).
+  * Input student details (name, numeric **Student ID**, education level, **semester 1–11**) and dynamic subject rows (subject name, credit hours, grade including `C-` and `D+`).
+  * Look up **My Saved Semesters & CGPA** by Student ID to review past results and weighted overall CGPA.
   * Perform calculation:
     * $\text{GPA} = \frac{\sum (\text{Grade Point} \times \text{Credit Hours})}{\sum \text{Credit Hours}}$
     * $\text{Recommended Weekly Study Hours} = \text{Total Credits} \times 2$ (adjusted $+4$ hrs if GPA $< 3.00$)
@@ -84,7 +85,7 @@ University and college students—especially those from lower-income backgrounds
 ### 2.3 Non-Functional & Security Requirements *(Cybersecurity Focus)*
 * **Authentication Security:** Admin passwords are never stored in plaintext; they are hashed with **SHA-256** (`crypto` package) before database storage and comparison, protected by a **3-attempt login lockout (15-second cooldown)** against brute-force guessing.
 * **SQL Injection Prevention:** All SQLite queries use parameterized placeholders (`whereArgs: [...]`) instead of raw string concatenation.
-* **Input Validation:** Client-side regex & numeric validation rejects empty fields, malformed emails, and invalid numeric inputs, showing explicit error messages.
+* **Input Validation:** Client-side regex & numeric validation rejects empty fields, non-numeric Student IDs, and invalid credit hour ranges, showing explicit error messages.
 
 ---
 
@@ -170,7 +171,7 @@ flowchart TD
 ### Screen 2: GPA & Study Input Form *(User — Input Data & Calculation Trigger)*
 * **Header:** AppBar titled **"GPA & Study Calculator"** with a Reset icon button.
 * **Body:**
-  * **Section A — Student Profile Card:** Input fields for **Student Name**, **Email Address (`@s.unikl.edu.my`)**, **Education Level Dropdown** *(Foundation, Diploma, Degree, Postgraduate)*, and **Semester Dropdown** *(Semester 1 – Semester 11)*.
+  * **Section A — Student Profile Card:** Input fields for **Student Name**, **Student ID (numeric, e.g., `52213124001`)**, **Education Level Dropdown** *(Foundation, Diploma, Degree, Postgraduate)*, and **Semester Dropdown** *(Semester 1 – Semester 11)*, plus a **"View My Saved Semesters & CGPA"** lookup button.
   * **Section B — Subject & Grade Rows:** Dynamic list of subject cards where each row contains **Subject Name**, **Credit Hours (1–6)**, **Grade Dropdown** *(A, A-, B+, B, B-, C+, C, D, F)*, and a remove icon; plus an **"+ Add Subject"** button.
   * **Section C — Validation Alert Area:** Inline red validation text below invalid/empty fields.
 * **Action / Footer:** Full-width primary button **"Calculate & Save Result"** above the persistent Bottom Navigation Bar.
@@ -275,7 +276,7 @@ erDiagram
     STUDENTS {
         INTEGER student_id PK
         TEXT name
-        TEXT email
+        TEXT student_code
         TEXT education_level
         TEXT created_at
     }
@@ -302,7 +303,7 @@ erDiagram
 2. **`students`** — Stores student profile details entered on the Calculator screen.
    * `student_id` (`INTEGER`, Primary Key, Autoincrement)
    * `name` (`TEXT`, Not Null)
-   * `email` (`TEXT`, Not Null)
+   * `student_code` (`TEXT`, Not Null — numeric Student ID, e.g. `52213124001`)
    * `education_level` (`TEXT`, Not Null)
    * `created_at` (`TEXT`, Not Null)
 3. **`academic_records`** — Stores each GPA & study-hour calculation linked to a student.
