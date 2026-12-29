@@ -5,6 +5,9 @@ import '../models/admin_model.dart';
 import '../models/learning_resource_model.dart';
 import '../services/book_api_service.dart';
 import '../services/pdf_service.dart';
+import '../utils/academic_rules.dart';
+import '../utils/link_rules.dart';
+import '../widgets/safe_dialog.dart';
 
 class AdminDashboardScreen extends StatefulWidget {
   final AdminModel admin;
@@ -42,6 +45,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   Future<void> _loadAllData() async {
+    if (!mounted) return;
     setState(() => _isLoading = true);
     final records = await DatabaseHelper.instance.getAllAcademicRecords();
     final resources = await DatabaseHelper.instance.getAllLearningResources();
@@ -78,8 +82,20 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       );
       return;
     }
+    if (_filteredRecords.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('No records match your search, so there is nothing to export.'),
+          backgroundColor: Color(0xFFA61C1C),
+        ),
+      );
+      return;
+    }
     try {
-      await PdfService.exportAdminSummaryPdf(_filteredRecords);
+      await PdfService.exportAdminSummaryPdf(
+        _filteredRecords,
+        isFiltered: _searchQuery.trim().isNotEmpty,
+      );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -93,23 +109,33 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   // ==================== STUDENT RECORD UPDATE & DELETE ====================
 
+  // Reads a GPA rounded to 2 decimals, or null if it is not from 0.00 to 4.00
+  double? _parseGpa(String text) {
+    final gpa = double.tryParse(text.trim());
+    if (gpa == null || !(gpa >= 0 && gpa <= 4.0)) return null;
+    return double.parse(gpa.toStringAsFixed(2));
+  }
+
   Future<void> _showEditRecordDialog(AcademicRecordModel record) async {
+    final nameController = TextEditingController(text: record.studentName ?? '');
+    final studentIdController =
+        TextEditingController(text: record.studentCode ?? '');
     final gpaController = TextEditingController(
       text: record.calculatedGpa.toStringAsFixed(2),
     );
     final hoursController = TextEditingController(
       text: record.recommendedHours.toString(),
     );
-    final statusController = TextEditingController(
-      text: record.eligibilityStatus,
-    );
-    final semesters = List.generate(11, (i) => 'Semester ${i + 1}');
-    String selectedSemester =
-        semesters.contains(record.semester) ? record.semester : 'Semester 1';
+    String selectedSemester = semesterNames.contains(record.semester)
+        ? record.semester
+        : 'Semester 1';
+    String selectedLevel = educationLevels.contains(record.educationLevel)
+        ? record.educationLevel!
+        : 'Degree';
     String? dialogError;
 
     try {
-      await showDialog<void>(
+      await showDialogUntilClosed(
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, setDialogState) => AlertDialog(
@@ -118,11 +144,47 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    'Student: ${record.studentName ?? 'Student #${record.studentId}'}',
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  const Text(
+                    'Name, Student ID and education level apply to all of this student\'s semesters.',
+                    style: TextStyle(fontSize: 12, color: Color(0xFF1E3A5F)),
                   ),
                   const SizedBox(height: 12),
+                  TextField(
+                    controller: nameController,
+                    decoration: const InputDecoration(
+                      labelText: 'Full Name',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: studentIdController,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Student ID',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String>(
+                    initialValue: selectedLevel,
+                    decoration: const InputDecoration(
+                      labelText: 'Education Level',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                    items: educationLevels
+                        .map((lvl) => DropdownMenuItem(value: lvl, child: Text(lvl)))
+                        .toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        setDialogState(() => selectedLevel = value);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     initialValue: selectedSemester,
                     decoration: const InputDecoration(
@@ -130,7 +192,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
-                    items: semesters
+                    items: semesterNames
                         .map((sem) => DropdownMenuItem(value: sem, child: Text(sem)))
                         .toList(),
                     onChanged: (value) {
@@ -142,6 +204,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   const SizedBox(height: 10),
                   TextField(
                     controller: gpaController,
+                    // Redraw so the status below follows the new GPA
+                    onChanged: (_) => setDialogState(() {}),
                     keyboardType:
                         const TextInputType.numberWithOptions(decimal: true),
                     decoration: const InputDecoration(
@@ -161,12 +225,18 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  TextField(
-                    controller: statusController,
+                  InputDecorator(
                     decoration: const InputDecoration(
-                      labelText: 'Eligibility Status',
+                      labelText: 'Eligibility Status (set from GPA)',
                       border: OutlineInputBorder(),
                       isDense: true,
+                      filled: true,
+                      fillColor: Color(0xFFF4F4F4),
+                    ),
+                    child: Text(
+                      _parseGpa(gpaController.text) == null
+                          ? '-'
+                          : eligibilityForGpa(_parseGpa(gpaController.text)!),
                     ),
                   ),
                   if (dialogError != null) ...[
@@ -187,11 +257,25 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               ),
               ElevatedButton(
                 onPressed: () async {
-                  final newGpa = double.tryParse(gpaController.text.trim());
+                  final newName = nameController.text.trim();
+                  final newStudentId = studentIdController.text.trim();
+                  final newGpa = _parseGpa(gpaController.text);
                   final newHours = int.tryParse(hoursController.text.trim());
-                  final newStatus = statusController.text.trim();
 
-                  if (newGpa == null || newGpa < 0 || newGpa > 4.0) {
+                  if (newName.isEmpty) {
+                    setDialogState(
+                      () => dialogError = 'Full name is required.',
+                    );
+                    return;
+                  }
+                  if (!isValidStudentId(newStudentId)) {
+                    setDialogState(
+                      () => dialogError =
+                          'Enter a valid numeric Student ID (6-12 digits).',
+                    );
+                    return;
+                  }
+                  if (newGpa == null) {
                     setDialogState(
                       () => dialogError = 'GPA must be between 0.00 and 4.00.',
                     );
@@ -203,9 +287,27 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     );
                     return;
                   }
-                  if (newStatus.isEmpty) {
+                  if (await DatabaseHelper.instance
+                      .isStudentCodeTaken(newStudentId, record.studentId)) {
+                    if (!ctx.mounted) return;
                     setDialogState(
-                      () => dialogError = 'Eligibility status cannot be empty.',
+                      () => dialogError =
+                          'Student ID $newStudentId belongs to another student.',
+                    );
+                    return;
+                  }
+                  // Moving to a semester this student already has is not allowed
+                  final isSemesterTaken = _records.any(
+                    (r) =>
+                        r.studentId == record.studentId &&
+                        r.recordId != record.recordId &&
+                        r.semester == selectedSemester,
+                  );
+                  if (selectedSemester != record.semester && isSemesterTaken) {
+                    if (!ctx.mounted) return;
+                    setDialogState(
+                      () => dialogError =
+                          '$selectedSemester is already saved for this student.',
                     );
                     return;
                   }
@@ -213,19 +315,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   final updated = AcademicRecordModel(
                     recordId: record.recordId,
                     studentId: record.studentId,
-                    studentName: record.studentName,
-                    studentCode: record.studentCode,
-                    educationLevel: record.educationLevel,
+                    studentName: newName,
+                    studentCode: newStudentId,
+                    educationLevel: selectedLevel,
                     semester: selectedSemester,
                     subjectsSummary: record.subjectsSummary,
                     totalSubjects: record.totalSubjects,
                     totalCredits: record.totalCredits,
-                    calculatedGpa: double.parse(newGpa.toStringAsFixed(2)),
+                    calculatedGpa: newGpa,
                     recommendedHours: newHours,
-                    eligibilityStatus: newStatus,
+                    eligibilityStatus: eligibilityForGpa(newGpa),
                     createdAt: record.createdAt,
                   );
-                  await DatabaseHelper.instance.updateAcademicRecord(updated);
+                  await DatabaseHelper.instance.updateRecordAndStudent(updated);
                   if (!ctx.mounted) return;
                   Navigator.pop(ctx);
                   await _loadAllData();
@@ -248,9 +350,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         ),
       );
     } finally {
+      nameController.dispose();
+      studentIdController.dispose();
       gpaController.dispose();
       hoursController.dispose();
-      statusController.dispose();
     }
   }
 
@@ -280,7 +383,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     );
 
     if (confirmed == true && record.recordId != null) {
-      await DatabaseHelper.instance.deleteAcademicRecord(record.recordId!);
+      await DatabaseHelper.instance.deleteAcademicRecord(record);
       await _loadAllData();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -302,10 +405,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         TextEditingController(text: existing?.category ?? 'Study Tips');
     final descController =
         TextEditingController(text: existing?.description ?? '');
+    final urlController =
+        TextEditingController(text: existing?.resourceUrl ?? '');
     String? dialogError;
 
     try {
-      await showDialog<void>(
+      await showDialogUntilClosed(
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, setDialogState) => AlertDialog(
@@ -352,6 +457,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       isDense: true,
                     ),
                   ),
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: urlController,
+                    keyboardType: TextInputType.url,
+                    decoration: const InputDecoration(
+                      labelText: 'Link (optional)',
+                      hintText: 'https://...',
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                    ),
+                  ),
                   if (dialogError != null) ...[
                     const SizedBox(height: 8),
                     Text(
@@ -379,6 +495,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     );
                     return;
                   }
+                  final link = urlController.text.trim();
+                  if (link.isNotEmpty && !isValidWebLink(link)) {
+                    setDialogState(
+                      () => dialogError =
+                          'Enter a full link starting with http:// or https://',
+                    );
+                    return;
+                  }
 
                   if (existing == null) {
                     await DatabaseHelper.instance.insertLearningResource(
@@ -388,6 +512,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         author: authorController.text.trim(),
                         category: categoryController.text.trim(),
                         description: descController.text.trim(),
+                        resourceUrl: link,
                         createdAt: DateTime.now().toString().substring(0, 16),
                       ),
                     );
@@ -400,7 +525,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         author: authorController.text.trim(),
                         category: categoryController.text.trim(),
                         description: descController.text.trim(),
-                        resourceUrl: existing.resourceUrl,
+                        resourceUrl: link,
                         createdAt: existing.createdAt,
                       ),
                     );
@@ -436,6 +561,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       authorController.dispose();
       categoryController.dispose();
       descController.dispose();
+      urlController.dispose();
     }
   }
 
@@ -483,7 +609,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     String? err;
 
     try {
-      await showDialog<void>(
+      await showDialogUntilClosed(
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, setDialogState) => AlertDialog(
@@ -531,6 +657,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                     queryController.text,
                                     readableOnly: true,
                                   );
+                                  // The dialog may be closed while searching
+                                  if (!ctx.mounted) return;
                                   setDialogState(() {
                                     apiBooks = results;
                                     searching = false;
@@ -539,6 +667,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                     }
                                   });
                                 } catch (e) {
+                                  if (!ctx.mounted) return;
                                   setDialogState(() {
                                     searching = false;
                                     err = 'API Error: $e';
@@ -643,7 +772,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                                   resId,
                                                 );
                                                 await _loadAllData();
-                                                setDialogState(() {});
+                                                if (ctx.mounted) {
+                                                  setDialogState(() {});
+                                                }
                                                 if (!mounted) return;
                                                 ScaffoldMessenger.of(context)
                                                     .showSnackBar(
@@ -681,7 +812,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                                 ),
                                               );
                                               await _loadAllData();
-                                              setDialogState(() {});
+                                              if (ctx.mounted) {
+                                                setDialogState(() {});
+                                              }
                                               if (!mounted) return;
                                               ScaffoldMessenger.of(context)
                                                   .showSnackBar(
@@ -723,6 +856,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false, // the EduNest bar is the back button
         title: const Text('Admin Dashboard'),
         backgroundColor: const Color(0xFF2C4A6E),
         foregroundColor: Colors.white,
@@ -1052,6 +1186,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   '${r.semester}  |  Subjects: ${r.totalSubjects}  |  Credits: ${r.totalCredits}  |  ${r.createdAt}',
                   style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
                 ),
+                _buildSubjectsSection(r),
                 const SizedBox(height: 8),
                 Row(
                   children: [
@@ -1086,6 +1221,50 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             ),
           );
         },
+      ),
+    );
+  }
+
+  // Expandable list of the subjects, credits and grades the student entered
+  Widget _buildSubjectsSection(AcademicRecordModel record) {
+    final subjectLines = record.subjectsSummary
+        .split('\n')
+        .where((line) => line.trim().isNotEmpty)
+        .toList();
+
+    return Material(
+      color: Colors.transparent,
+      child: ExpansionTile(
+        // The key remembers which cards are open while scrolling
+        key: PageStorageKey('subjects-${record.recordId}'),
+        title: const Text(
+          'View subjects',
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF2C4A6E),
+          ),
+        ),
+        dense: true,
+        tilePadding: EdgeInsets.zero,
+        childrenPadding: const EdgeInsets.only(bottom: 4),
+        shape: const Border(),
+        expandedAlignment: Alignment.centerLeft,
+        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+        children: subjectLines.isEmpty
+            ? const [
+                Text(
+                  'No subject details were saved for this record.',
+                  style: TextStyle(fontSize: 12.5),
+                ),
+              ]
+            : [
+                for (final line in subjectLines)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(line, style: const TextStyle(fontSize: 12.5)),
+                  ),
+              ],
       ),
     );
   }

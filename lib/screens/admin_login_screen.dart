@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import '../database/database_helper.dart';
-import '../models/admin_model.dart';
+import '../models/admin_session.dart';
 
 class AdminLoginScreen extends StatefulWidget {
-  final ValueChanged<AdminModel> onLoginSuccess;
+  final AdminSession session;
+  final VoidCallback onLoginSuccess;
 
-  const AdminLoginScreen({super.key, required this.onLoginSuccess});
+  const AdminLoginScreen({
+    super.key,
+    required this.session,
+    required this.onLoginSuccess,
+  });
 
   @override
   State<AdminLoginScreen> createState() => _AdminLoginScreenState();
@@ -19,9 +24,15 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   bool _isChecking = false;
   String? _errorMessage;
 
-  // Basic brute-force protection: lock for 15 seconds after 3 failed attempts
-  int _failedAttempts = 0;
-  DateTime? _lockUntil;
+  String get _lockedMessage =>
+      'Too many failed attempts. Please wait ${widget.session.lockSecondsLeft} seconds and try again.';
+
+  @override
+  void initState() {
+    super.initState();
+    // The lock is kept in the session, so it still applies on a reopened page
+    if (widget.session.isLocked) _errorMessage = _lockedMessage;
+  }
 
   @override
   void dispose() {
@@ -32,12 +43,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
   Future<void> _handleLogin() async {
     // Check if login is temporarily locked
-    if (_lockUntil != null && DateTime.now().isBefore(_lockUntil!)) {
-      final secondsLeft = _lockUntil!.difference(DateTime.now()).inSeconds + 1;
-      setState(() {
-        _errorMessage =
-            'Too many failed attempts. Please wait $secondsLeft seconds and try again.';
-      });
+    if (widget.session.isLocked) {
+      setState(() => _errorMessage = _lockedMessage);
       return;
     }
 
@@ -58,20 +65,19 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
 
     try {
       final admin = await DatabaseHelper.instance.loginAdmin(username, password);
+      // Count the failure even if the page was closed while checking
+      if (admin == null) widget.session.recordFailedAttempt();
       if (!mounted) return;
 
       if (admin == null) {
-        _failedAttempts++;
-        if (_failedAttempts >= 3) {
-          _lockUntil = DateTime.now().add(const Duration(seconds: 15));
-          _failedAttempts = 0;
+        if (widget.session.isLocked) {
           setState(() {
             _isChecking = false;
             _errorMessage =
                 '3 failed attempts detected. Login locked for 15 seconds.';
           });
         } else {
-          final remaining = 3 - _failedAttempts;
+          final remaining = widget.session.attemptsLeft;
           setState(() {
             _isChecking = false;
             _errorMessage =
@@ -79,8 +85,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
           });
         }
       } else {
-        _failedAttempts = 0;
-        _lockUntil = null;
+        widget.session.logIn(admin);
         setState(() => _isChecking = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -88,7 +93,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
             backgroundColor: const Color(0xFF1E5631),
           ),
         );
-        widget.onLoginSuccess(admin);
+        widget.onLoginSuccess();
       }
     } catch (e) {
       if (!mounted) return;
@@ -103,6 +108,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: false, // the EduNest bar is the back button
         title: const Text('Admin Portal'),
         backgroundColor: const Color(0xFF2C4A6E),
         foregroundColor: Colors.white,

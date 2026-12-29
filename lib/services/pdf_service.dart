@@ -73,10 +73,25 @@ class PdfService {
     await Printing.layoutPdf(onLayout: (format) async => pdf.save());
   }
 
-  // Export all student records into a summary PDF table
+  static String adminReportTitle({required bool isFiltered}) {
+    return isFiltered
+        ? 'EduNest Admin Summary Report - Filtered Student Records'
+        : 'EduNest Admin Summary Report - All Student Records';
+  }
+
+  // Export the given student records into a summary PDF table
   static Future<void> exportAdminSummaryPdf(
-    List<AcademicRecordModel> records,
-  ) async {
+    List<AcademicRecordModel> records, {
+    required bool isFiltered,
+  }) async {
+    final pdf = buildAdminSummaryPdf(records, isFiltered: isFiltered);
+    await Printing.layoutPdf(onLayout: (format) async => pdf.save());
+  }
+
+  static pw.Document buildAdminSummaryPdf(
+    List<AcademicRecordModel> records, {
+    required bool isFiltered,
+  }) {
     final pdf = pw.Document();
 
     pdf.addPage(
@@ -84,11 +99,27 @@ class PdfService {
         pageFormat: PdfPageFormat.a4,
         build: (context) => [
           pw.Text(
-            'EduNest Admin Summary Report - All Student Records',
+            adminReportTitle(isFiltered: isFiltered),
             style: pw.TextStyle(fontSize: 18, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 12),
           pw.TableHelper.fromTextArray(
+            headerStyle: pw.TextStyle(
+              fontSize: 10,
+              fontWeight: pw.FontWeight.bold,
+            ),
+            cellStyle: const pw.TextStyle(fontSize: 10),
+            // Fixed widths keep short values on one line. Student name and
+            // status share the space that is left.
+            columnWidths: const {
+              0: pw.FixedColumnWidth(80), // Student ID
+              1: pw.FlexColumnWidth(),
+              2: pw.FixedColumnWidth(74), // Level
+              3: pw.FixedColumnWidth(68), // Semester
+              4: pw.FixedColumnWidth(36), // GPA
+              5: pw.FixedColumnWidth(40), // Study Hrs
+              6: pw.FlexColumnWidth(),
+            },
             headers: [
               'Student ID',
               'Student',
@@ -118,6 +149,6 @@ class PdfService {
       ),
     );
 
-    await Printing.layoutPdf(onLayout: (format) async => pdf.save());
+    return pdf;
   }
 }

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'models/admin_model.dart';
-import 'screens/admin_dashboard_screen.dart';
-import 'screens/admin_login_screen.dart';
+import 'models/admin_session.dart';
+import 'screens/admin_portal_screen.dart';
 import 'screens/books_api_screen.dart';
 import 'screens/calculator_screen.dart';
 import 'screens/info_screen.dart';
@@ -41,57 +40,64 @@ class MainNavigationScreen extends StatefulWidget {
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
-  int _selectedIndex = 0;
-  AdminModel? _loggedInAdmin;
-  int _infoRefreshTick = 0;
+  // Bottom navigation positions, left to right
+  static const int _infoTab = 0;
+  static const int _booksTab = 1;
+  static const int _calculateTab = 2;
+
+  final AdminSession _adminSession = AdminSession();
+  int _selectedIndex = _infoTab;
+  bool _booksOpened = false;
+  int _infoRefreshCount = 0;
 
   void _switchTab(int index) {
+    // Hide the keyboard, because the old tab stays alive behind the new one
+    FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _selectedIndex = index;
-      // Reload Info resources whenever returning to Tab 0 so Admin edits appear
-      if (index == 0) {
-        _infoRefreshTick++;
-      }
+      if (index == _booksTab) _booksOpened = true;
+      _infoRefreshCount++;
     });
   }
 
-  Widget _buildCurrentPage() {
-    switch (_selectedIndex) {
-      case 0:
-        return InfoScreen(
-          key: ValueKey(_infoRefreshTick),
-          onStartCalculator: () => _switchTab(1),
-        );
-      case 1:
-        return const CalculatorScreen();
-      case 2:
-        return const BooksApiScreen();
-      case 3:
-      default:
-        if (_loggedInAdmin == null) {
-          return AdminLoginScreen(
-            onLoginSuccess: (admin) {
-              setState(() => _loggedInAdmin = admin);
-            },
-          );
-        }
-        return AdminDashboardScreen(
-          admin: _loggedInAdmin!,
-          onLogout: () {
-            setState(() => _loggedInAdmin = null);
-          },
-        );
-    }
+  Future<void> _openAdminPortal() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AdminPortalScreen(session: _adminSession),
+      ),
+    );
+    if (!mounted) return;
+    // Back from admin: reload Info so resource changes appear
+    setState(() => _infoRefreshCount++);
+  }
+
+  void _logoutAdmin() {
+    setState(() => _adminSession.logOut());
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Logged out of Admin Portal.')),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final bool isAdminTab = _selectedIndex == 3;
-    final Color activeColor =
-        isAdminTab ? const Color(0xFF2C4A6E) : const Color(0xFFB8333A);
-
     return Scaffold(
-      body: _buildCurrentPage(),
+      // IndexedStack keeps every tab alive, so a half-filled form is not lost
+      body: IndexedStack(
+        index: _selectedIndex,
+        children: [
+          InfoScreen(
+            refreshCount: _infoRefreshCount,
+            isAdminLoggedIn: _adminSession.isLoggedIn,
+            onStartCalculator: () => _switchTab(_calculateTab),
+            onOpenAdmin: _openAdminPortal,
+            onLogout: _logoutAdmin,
+          ),
+          // Built on first visit only, so the API is not called at app launch
+          _booksOpened ? const BooksApiScreen() : const SizedBox.shrink(),
+          const CalculatorScreen(),
+        ],
+      ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           border: Border(
@@ -103,7 +109,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
           onTap: _switchTab,
           type: BottomNavigationBarType.fixed,
           backgroundColor: Colors.white,
-          selectedItemColor: activeColor,
+          selectedItemColor: const Color(0xFFB8333A),
           unselectedItemColor: const Color(0xFF555555),
           selectedFontSize: 12,
           unselectedFontSize: 11.5,
@@ -115,19 +121,14 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               label: 'Info',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.calculate_outlined),
-              activeIcon: Icon(Icons.calculate),
-              label: 'Calculate',
-            ),
-            BottomNavigationBarItem(
               icon: Icon(Icons.menu_book_outlined),
               activeIcon: Icon(Icons.menu_book),
               label: 'Books',
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.admin_panel_settings_outlined),
-              activeIcon: Icon(Icons.admin_panel_settings),
-              label: 'Admin',
+              icon: Icon(Icons.calculate_outlined),
+              activeIcon: Icon(Icons.calculate),
+              label: 'Calculate',
             ),
           ],
         ),

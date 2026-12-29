@@ -57,7 +57,12 @@ class DatabaseHelper {
       );
     }
     if (oldVersion < 4) {
-      await db.execute('PRAGMA foreign_keys = OFF');
+      // Dropping `students` also deletes its academic_records (ON DELETE CASCADE),
+      // and foreign keys cannot be turned off here because onUpgrade runs inside
+      // a transaction. So copy the records first and put them back afterwards.
+      await db.execute(
+        'CREATE TEMP TABLE records_backup AS SELECT * FROM academic_records',
+      );
       await db.execute('''
         CREATE TABLE students_new (
           student_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -73,7 +78,11 @@ class DatabaseHelper {
       ''');
       await db.execute('DROP TABLE students');
       await db.execute('ALTER TABLE students_new RENAME TO students');
-      await db.execute('PRAGMA foreign_keys = ON');
+      await db.execute('DELETE FROM academic_records');
+      await db.execute(
+        'INSERT INTO academic_records SELECT * FROM records_backup',
+      );
+      await db.execute('DROP TABLE records_backup');
     }
   }
 
@@ -247,6 +256,53 @@ class DatabaseHelper {
     return maps.map((m) => AcademicRecordModel.fromMap(m)).toList();
   }
 
+  // Find the saved record of a student for one semester (null if there is none)
+  Future<AcademicRecordModel?> findSemesterRecord(
+    String studentCode,
+    String semester,
+  ) async {
+    final records = await getRecordsByStudentCode(studentCode);
+    for (final record in records) {
+      if (record.semester == semester) return record; // newest comes first
+    }
+    return null;
+  }
+
+  // True if this Student ID already belongs to a different student
+  Future<bool> isStudentCodeTaken(String studentCode, int studentId) async {
+    final db = await database;
+    final result = await db.query(
+      'students',
+      where: 'student_code = ? AND student_id != ?',
+      whereArgs: [studentCode.trim(), studentId],
+      limit: 1,
+    );
+    return result.isNotEmpty;
+  }
+
+  // Admin edit: save the record and the student's details together
+  Future<void> updateRecordAndStudent(AcademicRecordModel record) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      await txn.update(
+        'students',
+        {
+          'name': record.studentName,
+          'student_code': record.studentCode,
+          'education_level': record.educationLevel,
+        },
+        where: 'student_id = ?',
+        whereArgs: [record.studentId],
+      );
+      await txn.update(
+        'academic_records',
+        record.toMap(),
+        where: 'record_id = ?',
+        whereArgs: [record.recordId],
+      );
+    });
+  }
+
   Future<int> updateAcademicRecord(AcademicRecordModel record) async {
     final db = await database;
     return await db.update(
@@ -257,13 +313,29 @@ class DatabaseHelper {
     );
   }
 
-  Future<int> deleteAcademicRecord(int recordId) async {
+  // Delete a record, and also its student if that was their last record
+  Future<void> deleteAcademicRecord(AcademicRecordModel record) async {
     final db = await database;
-    return await db.delete(
-      'academic_records',
-      where: 'record_id = ?',
-      whereArgs: [recordId],
-    );
+    await db.transaction((txn) async {
+      await txn.delete(
+        'academic_records',
+        where: 'record_id = ?',
+        whereArgs: [record.recordId],
+      );
+      final remaining = await txn.query(
+        'academic_records',
+        where: 'student_id = ?',
+        whereArgs: [record.studentId],
+        limit: 1,
+      );
+      if (remaining.isEmpty) {
+        await txn.delete(
+          'students',
+          where: 'student_id = ?',
+          whereArgs: [record.studentId],
+        );
+      }
+    });
   }
 
   // ==================== LEARNING RESOURCES CRUD ====================

@@ -9,17 +9,21 @@
 
 ## 0. Rubric Alignment Checklist (Target: Excellent 5/5 on Every Criterion)
 
-| Rubric Criteria | Weight | How **EduNest** Meets "Excellent (5)" |
+| Rubric Criteria | Weight | How **EduNest** Meets "Excellent (5)" / Current Status |
 | :--- | :---: | :--- |
 | **Concept Summary** | ×2 (10) | Full introduction, real student background/problem, EduNest solution, and clear mobile UX/UI design justifications (Section 1). |
-| **SDG Alignment** | ×1 (5) | Directly addresses **SDG 4 (Quality Education — Targets 4.3, 4.4, 4.b)** with well-defined scope: GPA/study planning, scholarship eligibility guidance, and free open educational books. |
-| **Structure & Layout** | ×1 (5) | Consistent 4-tab Material 3 bottom navigation, clear visual hierarchy, card-based sections, and clean form validation. |
-| **UI Components** | ×2 (10) | Complete set of mobile UI components: AppBar headers, cards, text fields, dropdowns, dynamic subject rows, primary/secondary buttons, dialogs, SnackBars, search bar, and bottom navigation bar. |
+| **SDG Alignment** | ×1 (5) | Directly addresses **SDG 4 (Quality Education — Targets 4.3 and 4.4)** with well-defined scope: GPA/study planning, scholarship eligibility guidance, and free open educational books. |
+| **Structure & Layout** | ×1 (5) | Consistent 3-tab bottom navigation (Info, Books, Calculate), a separate full-screen admin area, clear visual hierarchy, card-based sections, and clean form validation. |
+| **UI Components** | ×2 (10) | Complete set of mobile UI components: AppBar headers, cards, text fields, dropdowns, dynamic subject rows, primary/secondary buttons, dialogs, SnackBars, search bar, and bottom navigation bar, and a clickable EduNest logo that opens a top navigation bar. |
 | **Creativity** | ×1 (5) | Combines academic self-assessment (GPA + study hours + scholarship eligibility) with live Open Library book discovery, instant PDF study reports, and cybersecurity-aware SHA-256 admin authentication. |
 | **Clarity of Wireframe (Annotation)** | ×2 (10) | 6 distinct annotated low-fidelity screens (exceeding the minimum of 4) with numbered callouts explaining each element's purpose and user flow role (Section 4 + `EduNest_Wireframes.html`). |
 | **User Page** | ×2 (10) | All 4 core elements (**Info**, **Input**, **Calculation**, **Display Result**) + **2 Advanced Features** (**Open Library REST API** book search + **PDF Result Export**). |
-| **Admin Page** | ×2 (10) | All 4 core elements (**Login**, **View All Data**, **Update & Delete**, **Logout**) + **2 Advanced Features** (**Import API Books to SQLite** + **Export All Records Summary PDF**), secured with SHA-256 password hashing. |
+| **Admin Page** | ×2 (10) | All 4 core elements (**Login**, **View All Data**, **Update & Delete**, **Logout**) + **2 Advanced Features** (**Import API Books to SQLite** + **Export All Records Summary PDF**), secured with SHA-256 password hashing and a login lockout. |
 | **Database** | ×2 (10) | **4 related SQLite tables** (`admins`, `students`, `academic_records`, `learning_resources`) with PK/FK constraints and full **CRUD** (Create, Read, Update, Delete). |
+| **Prototype Quality** | (5) | **Built, final check pending.** All screens work on an Android emulator and automated tests cover navigation, saving, admin edits and the database upgrade. Still to do: a full run on a real phone. |
+| **Presentation Skills** | (5) | **Not done yet.** Slides and rehearsal are still to be prepared by the group. |
+| **Video** | (10) | **Not recorded yet.** A 3-minute script is ready in `Submission_Checklist.md`. |
+| **Submission** | (5) | **Not submitted yet.** The remaining items are listed in `Submission_Checklist.md`. |
 
 ---
 
@@ -33,13 +37,14 @@ University and college students—especially those from lower-income backgrounds
 1. **Curated SDG 4 Learning Hub (Info Page):** Free study guides, scholarship criteria, and educational resources stored locally for offline access.
 2. **Academic & Study Load Calculator (Input → Calculation → Display Result):** Students enter their profile and subject grades/credit hours. EduNest computes their **GPA**, **recommended weekly study hours**, and **scholarship / academic aid eligibility status**, saves the record to SQLite, and lets them **export a formatted PDF Academic Report**.
 3. **Open Library Free Book Finder (External REST API):** Live integration with the Open Library REST API so students can search real, free educational textbooks by subject anytime.
-4. **Secure Admin Management Portal (Admin Page):** Protected by **SHA-256 hashed credentials**, enabling administrators to view all submitted student records, update or delete records, manage/import learning resources from the API, export an all-records PDF summary, and securely log out.
+4. **Secure Admin Management Portal (Admin Page):** Protected by **SHA-256 hashed credentials**, enabling administrators to view all submitted student records, update or delete records, manage/import learning resources from the API, export a PDF summary of all or searched records, and securely log out.
 
 ### 1.3 Mobile UX/UI Best Practices Justification
-* **Thumb-Friendly Bottom Navigation:** Uses a 4-destination Material 3 `NavigationBar` (`Info`, `Calculate`, `Books API`, `Admin`) at the bottom of the screen for effortless one-handed switching.
+* **Thumb-Friendly Bottom Navigation:** Uses a 3-tab `BottomNavigationBar` (`Info`, `Books`, `Calculate`) for easy one-handed switching. Each tab keeps its state, so a half-filled calculator form is not lost when the student checks Books.
+* **Separate Admin Area:** Admin pages open full screen from the logo on the Info page. Students are not shown an Admin tab they do not need, and a red "Back to main page" bar always leads back.
 * **Card-Based Visual Hierarchy:** Groups information into clean cards (SDG 4 banner, resource cards, result summary card, admin record cards) to prevent information overload on small mobile screens.
-* **Immediate Validation & Clear Feedback:** Every input form validates required fields and valid numeric ranges (e.g., credit hours > 0, valid email format) and displays clear error messages or green confirmation SnackBars.
-* **Accessibility & Readability:** High-contrast typography anchored by the official UN SDG 4 red accent (`#C5192D`) on a clean light background, with adequate touch targets (minimum 48dp height for buttons).
+* **Immediate Validation & Clear Feedback:** Every input form validates required fields and valid numeric ranges (e.g., credit hours from 1 to 6, Student ID of 6-12 digits) and displays clear error messages or green confirmation SnackBars.
+* **Accessibility & Readability:** High-contrast typography using the EduNest red (`#B8333A`) for student screens and navy (`#2C4A6E`) for admin screens on a light background. The logo button and top navigation items have touch areas of at least 48dp.
 * **Offline-First Core with Online Enhancement:** Core calculations and saved resources work offline via SQLite, while external book search gracefully handles offline/network errors with clear user prompts.
 
 ### 1.4 SDG 4 Alignment & Well-Defined Scope
@@ -70,21 +75,23 @@ University and college students—especially those from lower-income backgrounds
       * $3.00 \le \text{GPA} < 3.50$ → *Good Standing & Partial Aid Eligible*
       * $2.50 \le \text{GPA} < 3.00$ → *Pass — Peer Tutoring Recommended*
       * GPA $< 2.50$ → *Academic Support Needed*
+  * Ask before replacing a semester that is already saved. CGPA counts only the newest record of each semester.
   * Display formatted calculation results and save to SQLite (`Create`).
   * Export individual result as a PDF document (**Advanced Feature 1**).
   * Search free readable educational books via Open Library REST API with quick topic filters (`Cybersecurity`, `Mobile Computing`, `Artificial Intelligence`, `Mathematics`, `Python`, `Study Skills`), in-app summary dialog, and online book reader (**Advanced Feature 2**).
 * **Admin Module:**
   * Authenticate using username and password verified against SHA-256 hash in SQLite.
-  * View all saved student calculation records and curated learning resources (`Read`).
-  * Edit/update existing student records or resources (`Update`).
-  * Delete student records or resources with confirmation dialog (`Delete`).
+  * View all saved student calculation records, including every subject, credit hour and grade, and curated learning resources (`Read`).
+  * Edit/update student details, semester, GPA, study hours or resources (`Update`). The eligibility status is set from the GPA automatically.
+  * Delete student records or resources with confirmation dialog (`Delete`). Deleting a student's last record also removes the student.
+  * Add an optional `http`/`https` link to a resource.
   * Import a book directly from the Open Library API into `learning_resources` (**Advanced Feature 1**).
-  * Export all student records as an Admin Summary PDF (**Advanced Feature 2**).
-  * Log out securely, clearing the active admin session state.
+  * Export all or searched student records as an Admin Summary PDF (**Advanced Feature 2**).
+  * Return to the Info page while staying logged in, or log out to clear the admin session. The session is kept in memory only, so closing the app also logs the admin out.
 
 ### 2.3 Non-Functional & Security Requirements *(Cybersecurity Focus)*
-* **Authentication Security:** Admin passwords are never stored in plaintext; they are hashed with **SHA-256** (`crypto` package) before database storage and comparison, protected by a **3-attempt login lockout (15-second cooldown)** against brute-force guessing.
-* **SQL Injection Prevention:** All SQLite queries use parameterized placeholders (`whereArgs: [...]`) instead of raw string concatenation.
+* **Authentication Security:** Admin passwords are never stored in plaintext; they are hashed with **SHA-256** (`crypto` package) before database storage and comparison, protected by a **3-attempt login lockout (15-second cooldown)** against brute-force guessing. Leaving and reopening the login page does not remove the lock.
+* **SQL Injection Prevention:** All SQLite queries use parameterized placeholders (`whereArgs: [...]`) instead of joining user input into the SQL text.
 * **Input Validation:** Client-side regex & numeric validation rejects empty fields, non-numeric Student IDs, and invalid credit hour ranges, showing explicit error messages.
 
 ---
@@ -94,46 +101,57 @@ University and college students—especially those from lower-income backgrounds
 ### 3.1 User Side Flow Diagram
 ```mermaid
 flowchart TD
-    Start(["Launch EduNest App"]) --> Nav["Bottom Navigation Bar"]
-
-    Nav --> T1["Tab 1: Info & Resources"]
-    Nav --> T2["Tab 2: GPA & Study Calculator"]
-    Nav --> T3["Tab 3: Free Books (API)"]
-    Nav --> T4["Tab 4: Admin Portal"]
+    Start(["Launch EduNest App"]) --> T1["Tab 1: Info & Resources"]
+    T1 --> Nav["Bottom Navigation Bar"]
+    Nav --> T1
+    Nav --> T2["Tab 2: Free Books (API)"]
+    Nav --> T3["Tab 3: GPA & Study Calculator"]
 
     T1 --> ViewInfo["Read SDG 4 Mission & Curated Resources (SQLite READ)"]
+    T1 --> StartBtn["Tap 'Start GPA & Study Calculator'"] --> T3
+    T1 --> Logo["Tap EduNest Logo"] --> TopBar["Top Navigation Bar Opens"]
+    TopBar --> AdminArea["Admin Area (see 3.2)"]
 
-    T2 --> InputForm["Enter Student Info & Subject Grades/Credits"]
-    InputForm --> Validate{"Valid Input?"}
-    Validate -- "No" --> ErrMsg["Show Field Validation Error"] --> InputForm
-    Validate -- "Yes" --> Calc["Calculate GPA, Study Hours & Eligibility"]
-    Calc --> SaveDB["Save to SQLite: students & academic_records (CREATE)"]
-    SaveDB --> ResultScreen["Display Result Screen"]
-    ResultScreen --> ExportUserPDF["Tap 'Export PDF Report' (Advanced Feature)"]
-    ResultScreen --> Recalc["Tap 'New Calculation'"] --> InputForm
-
-    T3 --> SearchInput["Enter Subject / Keyword"]
+    T2 --> SearchInput["Enter Subject / Keyword"]
     SearchInput --> CallAPI["HTTP GET Open Library REST API (Advanced Feature)"]
     CallAPI --> APICheck{"Response OK?"}
     APICheck -- "No / Offline" --> APIErr["Display Network / Empty Error Message"]
     APICheck -- "Yes" --> BookList["Display Book List (Cover, Title, Author, Year)"]
+
+    T3 --> InputForm["Enter Student Info & Subject Grades/Credits"]
+    InputForm --> Validate{"Valid Input?"}
+    Validate -- "No" --> ErrMsg["Show Field Validation Error"] --> InputForm
+    Validate -- "Yes" --> Exists{"Semester Already Saved?"}
+    Exists -- "No" --> Calc["Calculate GPA, Study Hours & Eligibility"]
+    Exists -- "Yes" --> Ask{"Replace It?"}
+    Ask -- "Cancel" --> InputForm
+    Ask -- "Replace" --> Calc
+    Calc --> SaveDB["Save to SQLite: students & academic_records (CREATE / UPDATE)"]
+    SaveDB --> ResultScreen["Display Result Screen"]
+    ResultScreen --> ExportUserPDF["Tap 'Export Report as PDF' (Advanced Feature)"]
+    ResultScreen --> Recalc["Tap 'New Calculation'"] --> InputForm
 ```
 
 ### 3.2 Admin Side Flow Diagram
 ```mermaid
 flowchart TD
-    AdminTab["Tap Tab 4: Admin"] --> LoginScreen["Admin Login Screen"]
+    Info["Info Page: Tap EduNest Logo"] --> Session{"Admin Logged In?"}
+    Session -- "No" --> BarOut["Top Bar: Admin Login"] --> LoginScreen["Admin Login Screen"]
+    Session -- "Yes" --> BarIn["Top Bar: Admin Dashboard / Logout"]
+    BarIn -- "Admin Dashboard" --> Dashboard["Admin Dashboard"]
+    BarIn -- "Logout" --> StayInfo["Clear Session, Stay on Info"]
+
     LoginScreen --> EnterCreds["Enter Username & Password"]
     EnterCreds --> HashCheck{"SHA-256 Match in admins Table?"}
-    HashCheck -- "No" --> LoginErr["Show 'Invalid Username or Password' Error"] --> LoginScreen
-    HashCheck -- "Yes" --> Dashboard["Admin Dashboard"]
+    HashCheck -- "No" --> LoginErr["Show Error (3 Failures = 15-Second Lock)"] --> LoginScreen
+    HashCheck -- "Yes" --> Dashboard
 
     Dashboard --> SubTab1["Student Records Tab"]
-    Dashboard --> SubTab2["Learning Resources Tab"]
+    Dashboard --> SubTab2["Resources Tab"]
     Dashboard --> ExportAll["Tap 'Export Summary PDF' (Advanced Feature)"]
     Dashboard --> LogoutBtn["Tap 'Logout' Button"]
 
-    SubTab1 --> ViewRecords["View All Student Records (SQLite READ)"]
+    SubTab1 --> ViewRecords["View All Student Records & Subjects (SQLite READ)"]
     ViewRecords --> EditRec["Tap Edit -> Update Dialog (SQLite UPDATE)"]
     ViewRecords --> DelRec["Tap Delete -> Confirm Dialog (SQLite DELETE)"]
 
@@ -142,29 +160,32 @@ flowchart TD
     ViewRes --> ImportAPI["Search & Import Book via Open Library API (Advanced Feature)"]
 
     LogoutBtn --> ClearSession["Clear Admin Session"] --> LoginScreen
+    LoginScreen -- "EduNest bar or Android back" --> BackInfo["Back to Info Page"]
+    Dashboard -- "EduNest bar or Android back (still logged in)" --> BackInfo
 ```
 
 ---
 
 ## 4. Annotated Low-Fidelity Wireframes — 6 Screens *(Report Section 3b)*
 
-> **Visual Mockups Included:** Open [EduNest_Wireframes.html](file:///d:/MOBILE%20AND%20UBIQUITOUS%20COMPUTING/Project/docs/EduNest_Wireframes.html) in Chrome or Edge to view and screenshot all 6 visual low-fidelity wireframes with numbered annotation pins for your PDF report.
+> **Visual Mockups Included:** Open [EduNest_Wireframes.html](EduNest_Wireframes.html) in Chrome or Edge to view and screenshot all 6 visual low-fidelity wireframes with numbered annotation pins for your PDF report.
 
 ---
 
 ### Screen 1: SDG 4 Info & Learning Resources *(User — Info Page)*
-* **Header:** AppBar with app title **"EduNest"** and Refresh icon button.
+* **Header:** AppBar with the clickable **EduNest logo**, app title **"EduNest"** and Refresh icon button. Tapping the logo opens a **top navigation bar** under the AppBar.
 * **Body:**
   * **Section A — SDG 4 Mission Banner Card:** Displays SDG 4 icon, *"SDG 4: Quality Education"*, and student-friendly EduNest mission summary.
-  * **Section B — Quick Action Card:** Shortcut button *"Start GPA & Study Calculation"* that jumps directly to Tab 2.
-  * **Section C — Curated Free Resources List:** Scrollable card list fetched from SQLite `learning_resources` showing resource title, category chip, author, and description.
-* **Navigation:** Bottom `NavigationBar` with 4 icons: **Info** *(active)*, **Calculate**, **Books API**, **Admin**.
+  * **Section B — Quick Action Card:** Shortcut button *"Start GPA & Study Calculator"* that opens the Calculate tab (Tab 3).
+  * **Section C — Curated Free Resources List:** Scrollable card list fetched from SQLite `learning_resources` showing resource title, category chip, author, and description, plus a **"Read / Open Link"** button when the resource has a link.
+* **Navigation:** Bottom `BottomNavigationBar` with 3 tabs: **Info** *(active)*, **Books**, **Calculate**. The top navigation bar shows **Admin Login** when logged out, or **Admin Dashboard** and **Logout** when logged in.
 * **Annotations:**
-  1. **AppBar Title:** Establishes brand identity (`EduNest`) and active SDG theme.
-  2. **SDG 4 Info Card:** Educates users on SDG 4 objectives and justifies app purpose.
-  3. **Quick-Start CTA Button:** Reduces friction by guiding new users straight into the calculator workflow.
-  4. **Resource Cards (SQLite READ):** Dynamically loads admin-curated study materials so users can learn offline.
-  5. **Bottom Navigation Bar:** Persistent global navigation across all primary app modules.
+  1. **Clickable Logo (Info page only):** Opens and closes the top navigation bar. A small arrow shows that it can be tapped.
+  2. **Top Navigation Bar:** Leads to the admin area. It is closed by default and closes after an item is tapped or the tab changes.
+  3. **SDG 4 Info Card:** Educates users on SDG 4 objectives and justifies app purpose.
+  4. **Quick-Start Button:** Guides new users straight to the calculator.
+  5. **Resource Cards (SQLite READ):** Loads admin-curated study materials so users can learn offline.
+  6. **Bottom Navigation Bar:** Switches between the three student tabs.
 
 ---
 
@@ -172,15 +193,15 @@ flowchart TD
 * **Header:** AppBar titled **"GPA & Study Calculator"** with a Reset icon button.
 * **Body:**
   * **Section A — Student Profile Card:** Input fields for **Student Name**, **Student ID (numeric, e.g., `52213124001`)**, **Education Level Dropdown** *(Foundation, Diploma, Degree, Postgraduate)*, and **Semester Dropdown** *(Semester 1 – Semester 11)*, plus a **"View My Saved Semesters & CGPA"** lookup button.
-  * **Section B — Subject & Grade Rows:** Dynamic list of subject cards where each row contains **Subject Name**, **Credit Hours (1–6)**, **Grade Dropdown** *(A, A-, B+, B, B-, C+, C, D, F)*, and a remove icon; plus an **"+ Add Subject"** button.
+  * **Section B — Subject & Grade Rows:** Dynamic list of subject cards where each row contains **Subject Name**, **Credit Hours (1–6)**, **Grade Dropdown** *(A, A-, B+, B, B-, C+, C, C-, D+, D, F)*, and a remove icon; plus an **"Add Another Subject"** button.
   * **Section C — Validation Alert Area:** Inline red validation text below invalid/empty fields.
-* **Action / Footer:** Full-width primary button **"Calculate & Save Result"** above the persistent Bottom Navigation Bar.
+* **Action / Footer:** Full-width primary button **"Calculate & Save Result"** at the end of the form. The Bottom Navigation Bar (**Calculate** active) stays visible.
 * **Annotations:**
   1. **Reset Action Icon:** Clears form fields quickly for a fresh entry.
   2. **Student Details Form:** Captures user profile saved to the `students` table.
   3. **Education Level Dropdown:** Standardizes input values and prevents typos.
   4. **Dynamic Subject List + Add Button:** Lets students enter any number of courses cleanly.
-  5. **Calculate & Save Primary Button:** Triggers input validation, runs GPA/study-hour/eligibility formulas, writes to SQLite (`CREATE`), and navigates to Screen 3.
+  5. **Calculate & Save Primary Button:** Triggers input validation, runs GPA/study-hour/eligibility formulas, asks before replacing a saved semester, writes to SQLite (`CREATE` or `UPDATE`), and opens Screen 3.
 
 ---
 
@@ -191,6 +212,7 @@ flowchart TD
   * **Section B — Breakdown Metrics Row:** Two side-by-side stat cards showing **Total Credits** and **Recommended Study Hours / Week**.
   * **Section C — Personalized Recommendation Card:** Actionable study advice and scholarship guidance tailored to the calculated GPA tier.
 * **Action / Footer:** Two buttons: **"Export Report as PDF"** *(Primary — Advanced Feature)* and **"New Calculation"** *(Secondary outline button)*.
+* **Navigation:** No bottom navigation. The page opens full screen on top of the Calculate tab.
 * **Annotations:**
   1. **Back Navigation Arrow:** Allows user to return to Screen 2 cleanly.
   2. **GPA & Eligibility Highlight Card:** Immediately communicates the key calculation result using clear typography and status color.
@@ -206,7 +228,7 @@ flowchart TD
   * **Section A — Search Bar, Quick Topic Chips & Filter:** Text input (*"Search subject..."*) with Search button + quick-tap chips (`Cybersecurity`, `Mobile Computing`, `Artificial Intelligence`, `Mathematics`, `Python`, `Study Skills`) + **"Show readable online eBooks only"** checkbox.
   * **Section B — Status / Error Feedback Area:** Loading spinner while fetching, or clear error box if offline / no results found (10-second timeout).
   * **Section C — Book Results List:** Scrollable cards showing **Book Cover Thumbnail**, **Title**, **Author**, **First Publish Year**, **Access Status Badge** (`Free to Read` / `Borrow / Preview`), **Details** button (fetches live summary dialog), and **Read** button (opens online book reader via `url_launcher`).
-* **Navigation:** Persistent Bottom `NavigationBar` (**Books API** active).
+* **Navigation:** Bottom `BottomNavigationBar` (**Books** active, second tab). Books load only when this tab is first opened.
 * **Annotations:**
   1. **Search Input & Trigger Button:** Accepts user query and calls `BookApiService.searchBooks()`.
   2. **Quick Topic Chips:** One-tap search presets for faster mobile discovery.
@@ -216,35 +238,38 @@ flowchart TD
 ---
 
 ### Screen 5: Admin Login *(Admin — Authentication)*
-* **Header:** AppBar titled **"Admin Login"**.
+* **Header:** Red **EduNest bar** (back arrow, logo, *"Back to main page"*) above a navy AppBar titled **"Admin Portal"**.
 * **Body:**
-  * **Centered Login Card:** Lock/shield icon, title **"Administrator Access"**, **Username TextField**, **Password TextField** (with show/hide visibility toggle), inline error message box *(e.g., "Invalid username or password")*, and **"Login"** primary button.
-  * **Security Note Footer:** Small caption noting *"Protected with SHA-256 password verification."*
-* **Navigation:** Persistent Bottom `NavigationBar` (**Admin** active).
+  * **Centered Login Card:** Lock/shield icon, title **"Administrator Login"**, **Username TextField**, **Password TextField** (with show/hide visibility toggle), inline error message box *(e.g., "Invalid username or password")*, and **"Login"** primary button.
+  * **Security Note Footer:** Small caption noting *"Protected with SHA-256 hashing & login attempt limit"*.
+* **Navigation:** No bottom navigation. The EduNest bar and the Android back button return to Screen 1.
 * **Annotations:**
-  1. **Admin Shield Header:** Visually separates privileged admin area from normal student screens.
-  2. **Username & Masked Password Inputs:** Standard credential inputs with obscure-text toggle for mobile usability.
-  3. **Inline Error Feedback:** Displays clear error alert on failed login attempts without revealing which field failed.
-  4. **Login Button:** Hashes password with SHA-256 and queries SQLite `admins` table via parameterized query before unlocking Screen 6.
+  1. **EduNest Bar:** Tapping anywhere on it returns to the Info page.
+  2. **Navy Admin Header:** Visually separates the admin area from student screens.
+  3. **Username & Masked Password Inputs:** Standard credential inputs with a show/hide toggle.
+  4. **Inline Error Feedback:** Shows failed logins without revealing which field was wrong, and the 15-second lock after 3 failed attempts.
+  5. **Login Button:** Hashes password with SHA-256 and queries SQLite `admins` table via parameterized query before opening Screen 6.
 
 ---
 
 ### Screen 6: Admin Dashboard *(Admin — View All, Update, Delete, API Import, PDF Export, Logout)*
-* **Header:** AppBar titled **"Admin Dashboard"** with two action icons: **Export Summary PDF** *(PDF icon — Advanced Feature)* and **Logout** *(Exit icon)*.
+* **Header:** Red **EduNest bar** above a navy AppBar titled **"Admin Dashboard"** with two action icons: **Export Summary PDF** *(PDF icon — Advanced Feature)* and **Logout** *(Exit icon)*.
 * **Body:**
   * **Section A — Top Summary Stats Strip:** Quick counters showing **Total Student Records** and **Total Learning Resources**.
-  * **Section B — Segmented Tab Switcher:** Switches between **"Student Records"** and **"Learning Resources"**.
+  * **Section B — Segmented Tab Switcher:** Switches between **"Student Records"** and **"Resources"**.
   * **Section C — Manageable Data List (CRUD):**
-    * *In Student Records tab:* Cards displaying Student Name, GPA, Study Hours, Eligibility Status, Date, plus **Edit** *(Update)* and **Delete** *(Delete with confirmation dialog)* icon buttons.
-    * *In Learning Resources tab:* Cards displaying curated resources with **Edit** / **Delete** buttons, plus a Floating Action Button (FAB) to **Add Resource Manually** or **Import from Open Library API** *(Advanced Feature)*.
-* **Navigation:** Persistent Bottom `NavigationBar` (**Admin** active).
+    * *In Student Records tab:* Cards displaying Student Name, GPA, Study Hours, Eligibility Status, Date, an expandable **View subjects** section, plus **Edit** *(Update)* and **Delete** *(Delete with confirmation dialog)* buttons.
+    * *In Resources tab:* Cards displaying curated resources with **Edit** / **Delete** buttons, plus two buttons at the bottom: **Add Manual** and **Import API Book** *(Advanced Feature)*.
+* **Navigation:** No bottom navigation. The EduNest bar and the Android back button return to Screen 1.
 * **Annotations:**
-  1. **Export Summary PDF Icon (Advanced Feature):** Generates a multi-row table PDF of all student records via `PdfService.exportAdminSummaryPdf()`.
-  2. **Logout Icon Button:** Ends the authenticated admin session and returns to Screen 5.
-  3. **Dashboard Metric Cards:** Gives admin an instant overview of stored database records.
-  4. **Tab Switcher (Records / Resources):** Organizes CRUD management across related database tables cleanly.
-  5. **Edit & Delete Row Actions:** Opens an Edit Modal (`UPDATE`) or Delete Confirmation Dialog (`DELETE`) directly connected to SQLite.
-  6. **Add / API Import FAB (Advanced Feature):** Lets admin add new resources or fetch real books from the Open Library API straight into `learning_resources` (`CREATE`).
+  1. **EduNest Bar:** Returns to the Info page. The admin stays logged in.
+  2. **Export Summary PDF Icon (Advanced Feature):** Creates a table PDF of all student records, or only the searched ones, via `PdfService.exportAdminSummaryPdf()`.
+  3. **Logout Icon Button:** Ends the admin session and shows Screen 5.
+  4. **Dashboard Metric Cards:** Gives admin an instant overview of stored database records.
+  5. **Tab Switcher (Student Records / Resources):** Organizes CRUD management across related database tables.
+  6. **Edit & Delete Buttons:** Opens an edit dialog (`UPDATE`) or delete confirmation (`DELETE`) connected to SQLite.
+  7. **View Subjects:** Expands to show each subject, credit hour and grade.
+  8. **Add Manual / Import API Book (Advanced Feature):** Adds a resource by hand, or imports a real book from the Open Library API into `learning_resources` (`CREATE`).
 
 ---
 
@@ -270,6 +295,7 @@ erDiagram
         TEXT author
         TEXT category
         TEXT description
+        TEXT resource_url
         TEXT created_at
     }
 
@@ -285,6 +311,7 @@ erDiagram
         INTEGER record_id PK
         INTEGER student_id FK
         TEXT semester
+        TEXT subjects_summary
         INTEGER total_subjects
         INTEGER total_credits
         REAL calculated_gpa
@@ -310,6 +337,7 @@ erDiagram
    * `record_id` (`INTEGER`, Primary Key, Autoincrement)
    * `student_id` (`INTEGER`, Not Null, **Foreign Key → `students.student_id`** `ON DELETE CASCADE`)
    * `semester` (`TEXT`, Not Null, Default `'Semester 1'` — supports `Semester 1` to `Semester 11`)
+   * `subjects_summary` (`TEXT`, Not Null, Default `''` — one line per subject, e.g. `Mobile Computing | 3 Cr | A (4.00)`)
    * `total_subjects` (`INTEGER`, Not Null)
    * `total_credits` (`INTEGER`, Not Null)
    * `calculated_gpa` (`REAL`, Not Null)
@@ -323,12 +351,247 @@ erDiagram
    * `author` (`TEXT`, Not Null)
    * `category` (`TEXT`, Not Null)
    * `description` (`TEXT`, Not Null)
+   * `resource_url` (`TEXT`, Not Null, Default `''` — optional web link)
    * `created_at` (`TEXT`, Not Null)
 
 ### 5.3 Full CRUD Operations Mapping
 | Operation | SQLite Method (`database_helper.dart`) | Where Used in App |
 | :--- | :--- | :--- |
-| **Create (C)** | `insertStudent()`, `insertAcademicRecord()`, `insertLearningResource()` | User submits GPA calculation; Admin adds or imports a learning resource. |
-| **Read (R)** | `loginAdmin()`, `getAllAcademicRecords()`, `getAllLearningResources()` | User views Info resources; Admin logs in and views all student records & resources. |
-| **Update (U)** | `updateAcademicRecord()`, `updateLearningResource()` | Admin edits a student's GPA/eligibility/study hours or updates a learning resource. |
-| **Delete (D)** | `deleteAcademicRecord()`, `deleteLearningResource()` | Admin deletes a student record or removes a learning resource. |
+| **Create (C)** | `getOrInsertStudent()`, `insertAcademicRecord()`, `insertLearningResource()` | User submits GPA calculation; Admin adds or imports a learning resource. |
+| **Read (R)** | `loginAdmin()`, `getAllAcademicRecords()`, `getRecordsByStudentCode()`, `getAllLearningResources()` | User views Info resources; Admin logs in and views all student records & resources. |
+| **Update (U)** | `updateAcademicRecord()`, `updateRecordAndStudent()`, `updateLearningResource()` | Student replaces a saved semester; Admin edits a record and the student's details, or updates a learning resource. |
+| **Delete (D)** | `deleteAcademicRecord()`, `deleteLearningResource()` | Admin deletes a student record (and the student, if it was their last record) or removes a learning resource. |
+
+---
+
+## 6. Implementation
+
+The app is built with Flutter and Dart. Screens use `setState` and plain classes, and SQLite is accessed through one `DatabaseHelper` class. The extracts below are copied from the source code.
+
+### 6.1 Keeping each tab alive
+**File:** `lib/main.dart`
+
+```dart
+body: IndexedStack(
+  index: _selectedIndex,
+  children: [
+    InfoScreen(
+      refreshCount: _infoRefreshCount,
+      isAdminLoggedIn: _adminSession.isLoggedIn,
+      onStartCalculator: () => _switchTab(_calculateTab),
+      onOpenAdmin: _openAdminPortal,
+      onLogout: _logoutAdmin,
+    ),
+    // Built on first visit only, so the API is not called at app launch
+    _booksOpened ? const BooksApiScreen() : const SizedBox.shrink(),
+    const CalculatorScreen(),
+  ],
+),
+```
+
+`IndexedStack` builds all the tabs but shows only one, so a half-filled calculator form is kept when the student visits Books. The Books tab is an empty box until it is first opened, so the API is not called at app launch.
+
+### 6.2 Admin session and login lock
+**File:** `lib/models/admin_session.dart`
+
+```dart
+bool get isLoggedIn => admin != null;
+
+bool get isLocked =>
+    lockUntil != null && DateTime.now().isBefore(lockUntil!);
+```
+
+```dart
+void recordFailedAttempt() {
+  failedAttempts++;
+  if (failedAttempts >= maxAttempts) {
+    lockUntil = DateTime.now().add(lockDuration);
+    failedAttempts = 0;
+  }
+}
+```
+
+One object remembers who is logged in and how many logins have failed. It belongs to the main screen, not the login page, so leaving the login page does not reset the lock. Nothing is saved to disk.
+
+### 6.3 Password check with SHA-256
+**File:** `lib/database/database_helper.dart`
+
+```dart
+static String hashPassword(String password) {
+  final bytes = utf8.encode(password);
+  return sha256.convert(bytes).toString();
+}
+```
+
+```dart
+Future<AdminModel?> loginAdmin(String username, String password) async {
+  final db = await database;
+  final hashed = hashPassword(password);
+  final result = await db.query(
+    'admins',
+    where: 'username = ? AND password_hash = ?',
+    whereArgs: [username.trim(), hashed],
+    limit: 1,
+  );
+  if (result.isEmpty) return null;
+  return AdminModel.fromMap(result.first);
+}
+```
+
+The password is hashed and compared with the stored hash, so the real password is never saved. The `?` placeholders keep user input separate from the SQL, which prevents SQL injection.
+
+### 6.4 GPA and study hours
+**File:** `lib/screens/calculator_screen.dart`
+
+```dart
+for (final row in _subjects) {
+  final subjectName = row.nameController.text.trim();
+  final credits = int.parse(row.creditController.text.trim());
+  final point = _gradePoints[row.grade] ?? 0.0;
+  totalCredits += credits;
+  totalQualityPoints += (point * credits);
+  subjectLines.add(
+    '$subjectName | $credits Cr | ${row.grade} (${point.toStringAsFixed(2)})',
+  );
+}
+
+final double gpa =
+    totalCredits > 0 ? totalQualityPoints / totalCredits : 0.0;
+final double roundedGpa = double.parse(gpa.toStringAsFixed(2));
+int recommendedHours = totalCredits * 2;
+if (gpa < 3.00) {
+  recommendedHours += 4;
+}
+```
+
+Each grade point is multiplied by its credit hours. The total is divided by all credits to get the GPA. Study hours are two per credit, plus four when the GPA is below 3.00.
+
+### 6.5 Eligibility and CGPA rules
+**File:** `lib/utils/academic_rules.dart`
+
+```dart
+String eligibilityForGpa(double gpa) {
+  if (gpa >= 3.50) {
+    return "Dean's List & Full Scholarship Eligible";
+  } else if (gpa >= 3.00) {
+    return 'Good Standing & Partial Aid Eligible';
+  } else if (gpa >= 2.50) {
+    return 'Pass - Peer Tutoring Recommended';
+  } else {
+    return 'Academic Support Needed';
+  }
+}
+```
+
+```dart
+double computeCgpa(List<AcademicRecordModel> records) {
+  int sumCredits = 0;
+  double sumPoints = 0;
+  for (final record in newestPerSemester(records)) {
+    sumCredits += record.totalCredits;
+    sumPoints += record.calculatedGpa * record.totalCredits;
+  }
+  if (sumCredits == 0) return 0.0;
+  return double.parse((sumPoints / sumCredits).toStringAsFixed(2));
+}
+```
+
+The calculator and the admin dashboard use the same functions, so a GPA always gives the same status. `newestPerSemester()` makes sure a semester is counted only once.
+
+### 6.6 Deleting a record and an unused student
+**File:** `lib/database/database_helper.dart`
+
+```dart
+Future<void> deleteAcademicRecord(AcademicRecordModel record) async {
+  final db = await database;
+  await db.transaction((txn) async {
+    await txn.delete(
+      'academic_records',
+      where: 'record_id = ?',
+      whereArgs: [record.recordId],
+    );
+    final remaining = await txn.query(
+      'academic_records',
+      where: 'student_id = ?',
+      whereArgs: [record.studentId],
+      limit: 1,
+    );
+    if (remaining.isEmpty) {
+      await txn.delete(
+        'students',
+        where: 'student_id = ?',
+        whereArgs: [record.studentId],
+      );
+    }
+  });
+}
+```
+
+Both deletes run in one transaction: either everything is saved or nothing is. If the student has no records left, the student row is removed too.
+
+### 6.7 Calling the Open Library API
+**File:** `lib/services/book_api_service.dart`
+
+```dart
+final filterParam = readableOnly ? '&has_fulltext=true' : '';
+final url = Uri.parse(
+  'https://openlibrary.org/search.json?q=${Uri.encodeComponent(query.trim())}$filterParam&limit=12',
+);
+
+final response = await http.get(url).timeout(const Duration(seconds: 10));
+
+if (response.statusCode == 200) {
+  final data = jsonDecode(response.body) as Map<String, dynamic>;
+  final List<dynamic> docs = data['docs'] ?? [];
+  return docs
+      .map((item) => BookResource.fromJson(item as Map<String, dynamic>))
+      .toList();
+} else {
+  throw Exception('API Error: Failed to fetch books (${response.statusCode})');
+}
+```
+
+The app sends an HTTP GET request and turns the JSON reply into `BookResource` objects. The 10-second timeout stops the screen from loading forever when the student is offline.
+
+---
+
+## 7. Conclusion & Future Enhancements
+
+### 7.1 Conclusion
+EduNest supports SDG 4 (Targets 4.3 and 4.4) by putting three study tasks in one Android app: checking GPA and CGPA, planning weekly study hours, and finding free books. Students enter their results, get an eligibility status and advice, and can export a PDF report. Administrators can view, correct and delete the saved data, manage learning resources and export a summary. The four related SQLite tables keep the main features working without internet, and only the book search and online links need a connection.
+
+### 7.2 Limitations
+* Data is stored on one device, so a student and an administrator must use the same phone.
+* There is one default admin account, and its password cannot be changed in the app.
+* Students do not log in. Anyone who knows a Student ID can look up its saved semesters on that device.
+* SHA-256 is used without a salt, which is weaker than a password hashing method such as bcrypt or Argon2.
+* Eligibility is a general guide based on GPA. It is not an official scholarship decision.
+
+### 7.3 Future Enhancements
+* Weekly study reminder notifications based on the recommended study hours.
+* Online database so that students and administrators can use different devices.
+* Student login, and an admin page for changing passwords and adding accounts.
+* Salted password hashing.
+* A chart showing GPA progress across semesters.
+
+---
+
+## 8. References
+
+1. United Nations. *Goal 4: Ensure inclusive and equitable quality education and promote lifelong learning opportunities for all.* <https://sdgs.un.org/goals/goal4>
+2. Flutter. *Flutter documentation.* <https://docs.flutter.dev/>
+3. Open Library. *Open Library developer APIs.* <https://openlibrary.org/developers/api>
+4. Open Library. *Search API.* <https://openlibrary.org/dev/docs/api/search>
+5. Internet Archive (online book reader opened by the app). <https://archive.org/>
+6. SQLite. *SQLite foreign key support.* <https://www.sqlite.org/foreignkeys.html>
+7. Dart packages used in the app, from pub.dev:
+   * `sqflite` <https://pub.dev/packages/sqflite>
+   * `path` <https://pub.dev/packages/path>
+   * `http` <https://pub.dev/packages/http>
+   * `pdf` <https://pub.dev/packages/pdf>
+   * `printing` <https://pub.dev/packages/printing>
+   * `crypto` <https://pub.dev/packages/crypto>
+   * `url_launcher` <https://pub.dev/packages/url_launcher>
+8. Development tools, from pub.dev:
+   * `sqflite_common_ffi` (database tests) <https://pub.dev/packages/sqflite_common_ffi>
+   * `flutter_launcher_icons` (app icon) <https://pub.dev/packages/flutter_launcher_icons>

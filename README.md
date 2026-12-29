@@ -10,19 +10,19 @@ EduNest is an Android mobile application built with **Flutter / Dart** and **SQL
 ## Features
 
 ### User Module
-- **Info & Learning Resources (`Info` tab):** Displays SDG 4 overview and offline learning resources loaded from SQLite.
-- **GPA & Study Calculator (`Calculate` tab):** Enter student details and dynamic subject rows (credits + grades) to calculate GPA, recommended weekly study hours, and scholarship/aid eligibility, with full input validation and error messages.
+- **Info & Learning Resources (`Info` tab):** Displays SDG 4 overview and offline learning resources loaded from SQLite. Tapping the EduNest logo opens a top navigation bar that leads to the admin area.
+- **Free Books Finder (`Books` tab):** Searches free educational books live using the **Open Library REST API**, includes quick topic filters (`Cybersecurity`, `Mobile Computing`, `Artificial Intelligence`, `Mathematics`, `Python`, `Study Skills`), shows a book summary dialog, and opens online readable books via `url_launcher`.
+- **GPA & Study Calculator (`Calculate` tab):** Enter student details and dynamic subject rows (credits + grades) to calculate GPA, recommended weekly study hours, and scholarship/aid eligibility, with full input validation and error messages. The app asks before replacing a semester that is already saved.
 - **Academic Result & PDF Export:** Displays calculated GPA, credits, study plan, and recommendations, with an option to **export a formatted PDF report** (`pdf` + `printing`).
-- **Free Books Finder (`Books API` tab):** Searches free educational books live using the **Open Library REST API**, includes quick topic filters (`Cybersecurity`, `Mobile Computing`, `Artificial Intelligence`, `Mathematics`, `Python`, `Study Skills`), shows a book summary dialog, and opens online readable books via `url_launcher`.
 
 ### Admin Module
-- **Admin Login (`Admin` tab):** Authenticated with **SHA-256** hashed passwords stored in SQLite (`crypto`) and parameterized queries to prevent SQL injection.
+- **Admin Login (Info page: tap the logo, then `Admin Login`):** Opens as a separate full-screen area with a red "Back to main page" bar. Authenticated with **SHA-256** hashed passwords stored in SQLite (`crypto`) and parameterized queries to prevent SQL injection. Three failed attempts lock the login for 15 seconds.
   - Default demo credentials: `admin` / `admin123`
 - **Admin Dashboard (Full CRUD):**
-  - View, edit (`UPDATE`), and delete (`DELETE`) submitted student calculation records.
+  - View, edit (`UPDATE`), and delete (`DELETE`) submitted student calculation records, including the subjects, credits and grades. Eligibility is set from the GPA automatically.
   - Add manually, edit, delete, or **import books directly from the Open Library API** into SQLite `learning_resources`.
-  - **Export Summary PDF** containing all student records.
-  - Securely log out back to the login screen.
+  - **Export Summary PDF** containing all student records, or only the searched ones.
+  - Return to the main page and stay logged in, or log out to clear the session.
 
 ---
 
@@ -40,16 +40,20 @@ EduNest is an Android mobile application built with **Flutter / Dart** and **SQL
 ```text
 .
 ├── android/                        # Android platform configuration
+├── assets/icon/                    # EduNest launcher icon images
 ├── docs/
-│   ├── EduNest_Design_Pack.md      # Concept summary, SDG 4 alignment, user flow & ERD
-│   └── EduNest_Wireframes.html     # 6 annotated low-fidelity wireframes
+│   ├── EduNest_Design_Pack.md      # Concept, SDG 4 alignment, user flow, ERD, implementation & references
+│   ├── EduNest_Wireframes.html     # 6 annotated low-fidelity wireframes
+│   └── Submission_Checklist.md     # Screenshots, video script & submission items
 ├── lib/
 │   ├── database/                   # SQLite helper (4 tables + CRUD + SHA-256)
-│   ├── models/                     # Admin, Student, AcademicRecord, LearningResource models
-│   ├── screens/                    # 6 app screens (Info, Calculator, Result, Books API, Admin Login, Admin Dashboard)
+│   ├── models/                     # Admin, Student, AcademicRecord, LearningResource models & AdminSession
+│   ├── screens/                    # 6 app screens, plus AdminPortalScreen that holds the 2 admin screens
 │   ├── services/                   # Open Library API service & PDF export service
+│   ├── utils/                      # Shared rules (eligibility, CGPA, Student ID, links)
+│   ├── widgets/                    # EduNest logo & dialog helper
 │   └── main.dart                   # App entry point & bottom navigation shell
-├── test/                           # Widget tests
+├── test/                           # Widget and database tests
 └── pubspec.yaml                    # Flutter dependencies
 ```
 
@@ -65,6 +69,10 @@ EduNest is an Android mobile application built with **Flutter / Dart** and **SQL
 3. Run the app:
    ```bash
    flutter run
+   ```
+4. Run the tests:
+   ```bash
+   flutter test
    ```
 
 ---

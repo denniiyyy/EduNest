@@ -79,7 +79,7 @@
     .phone {
       width: 244px;
       min-width: 244px;
-      height: 460px;
+      height: 490px;
       border: 2.5px solid #222;
       border-radius: 12px;
       background: #fff;
@@ -226,7 +226,7 @@
       border-top: 2px solid #222;
       background: #fff;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       text-align: center;
       font-size: 9.5px;
       color: #444;
@@ -242,10 +242,37 @@
       color: #b8333a;
       font-weight: 700;
     }
-    .wf-nav div.active-admin {
-      background: #eef4fa;
-      color: #2c4a6e;
+    /* Clickable logo, opened top navigation bar and EduNest bar */
+    .wf-logo {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .wf-brand {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .wf-topnav {
+      border-bottom: 2px solid #222;
+      background: #fff;
+      color: #b8333a;
+      padding: 7px 10px;
+      font-size: 10.5px;
       font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .wf-homebar {
+      background: #b8333a;
+      color: #fff;
+      padding: 7px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     /* Simple numbered annotation markers */
@@ -320,22 +347,26 @@
       <div class="wireframe-layout">
         <div class="phone">
           <div class="wf-appbar">
-            <span>EduNest</span>
-            <span class="pin">1</span>
+            <span class="wf-brand"><svg class="wf-logo" viewBox="0 0 24 24" aria-label="EduNest logo"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="4" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M4.5 13.5h15a7.5 6.5 0 0 1-15 0z" fill="#2c4a6e"/><path d="M12 4 4.7 8 12 12l6-3.3V13h1.3V8z M7.4 10.7v2.6L12 15.8l4.6-2.5v-2.6L12 13.2z" fill="#b8333a"/></svg>&#9652; EduNest <span class="pin">1</span></span>
+            <span title="Refresh">&#8635;</span>
+          </div>
+          <div class="wf-topnav">
+            <span>&#8594; Admin Login</span>
+            <span class="pin">2</span>
           </div>
           <div class="wf-body">
             <div class="wf-box tint-red">
-              <span class="pin pin-abs">2</span>
+              <span class="pin pin-abs">3</span>
               <strong>SDG 4: Quality Education</strong><br />
               EduNest helps students check GPA, study hours, scholarships &amp; free textbooks.
             </div>
             <div class="wf-btn">
               Start GPA &amp; Study Calculator
-              <span class="pin pin-abs">3</span>
+              <span class="pin pin-abs">4</span>
             </div>
             <div class="wf-label">Saved Learning Resources (SQLite)</div>
             <div class="wf-box">
-              <span class="pin pin-abs">4</span>
+              <span class="pin pin-abs">5</span>
               <strong>Cybersecurity Basics</strong> <span class="wf-tag">Security</span><br />
               Open Education Consortium
             </div>
@@ -349,20 +380,20 @@
           </div>
           <div class="wf-nav">
             <div class="active">Info</div>
-            <div>Calculate</div>
             <div>Books</div>
-            <div>Admin</div>
-            <span class="pin pin-abs" style="top:-9px;right:4px;">5</span>
+            <div>Calculate</div>
+            <span class="pin pin-abs" style="top:-9px;right:4px;">6</span>
           </div>
         </div>
         <div class="annotations">
           <h3>Annotations</h3>
-          <div class="ann-item"><span class="pin">1</span><div><strong>AppBar:</strong> Displays app title <em>EduNest (SDG 4)</em>.</div></div>
-          <div class="ann-item"><span class="pin">2</span><div><strong>SDG 4 Info Box:</strong> Brief overview of Quality Education goals and app purpose.</div></div>
-          <div class="ann-item"><span class="pin">3</span><div><strong>Start Calculator Button:</strong> Shortcut to open Screen 2 (Input Form).</div></div>
-          <div class="ann-item"><span class="pin">4</span><div><strong>Resource Cards (SQLite READ):</strong> Lists admin-managed study guides offline.</div></div>
-          <div class="ann-item"><span class="pin">5</span><div><strong>Bottom Navigation Bar:</strong> Switches between Info, Calculate, Books API, and Admin.</div></div>
-          <div class="flow-note"><strong>Flow:</strong> Home screen &rarr; User reads info or navigates to Calculate / Books API.</div>
+          <div class="ann-item"><span class="pin">1</span><div><strong>Clickable Logo (Info page only):</strong> Opens and closes the top navigation bar. The small arrow shows that it can be tapped.</div></div>
+          <div class="ann-item"><span class="pin">2</span><div><strong>Top Navigation Bar (shown open):</strong> Closed by default. Logged out: <em>Admin Login</em>. Logged in: <em>Admin Dashboard</em> and <em>Logout</em>.</div></div>
+          <div class="ann-item"><span class="pin">3</span><div><strong>SDG 4 Info Box:</strong> Brief overview of Quality Education goals and app purpose.</div></div>
+          <div class="ann-item"><span class="pin">4</span><div><strong>Start Calculator Button:</strong> Shortcut to the Calculate tab (Screen 2).</div></div>
+          <div class="ann-item"><span class="pin">5</span><div><strong>Resource Cards (SQLite READ):</strong> Lists admin-managed study guides offline. Resources with a link show <em>Read / Open Link</em>.</div></div>
+          <div class="ann-item"><span class="pin">6</span><div><strong>Bottom Navigation Bar:</strong> Switches between Info, Books and Calculate. Each tab keeps what was typed.</div></div>
+          <div class="flow-note"><strong>Flow:</strong> Info &rarr; Books or Calculate from the bottom bar. Logo &rarr; Admin Login &rarr; Screen 5.</div>
         </div>
       </div>
     </div>
@@ -413,9 +444,8 @@
           </div>
           <div class="wf-nav">
             <div>Info</div>
-            <div class="active">Calculate</div>
             <div>Books</div>
-            <div>Admin</div>
+            <div class="active">Calculate</div>
           </div>
         </div>
         <div class="annotations">
@@ -424,7 +454,7 @@
           <div class="ann-item"><span class="pin">2</span><div><strong>Student Form:</strong> Collects name &amp; numeric Student ID saved in <code>students</code> table.</div></div>
           <div class="ann-item"><span class="pin">3</span><div><strong>Level &amp; Semester Dropdowns:</strong> Fixed choices for education level and Semester 1&ndash;11.</div></div>
           <div class="ann-item"><span class="pin">4</span><div><strong>Subject Rows:</strong> Dynamic rows for subject name, credit hours &amp; grade.</div></div>
-          <div class="ann-item"><span class="pin">5</span><div><strong>Calculate &amp; Save:</strong> Validates form, computes GPA, study hours &amp; eligibility, saves to SQLite (CREATE), and opens Screen 3.</div></div>
+          <div class="ann-item"><span class="pin">5</span><div><strong>Calculate &amp; Save:</strong> Validates form, computes GPA, study hours &amp; eligibility, saves to SQLite (CREATE), and opens Screen 3. Asks before replacing a semester that is already saved.</div></div>
           <div class="flow-note"><strong>Validation:</strong> Rejects blank fields or invalid numeric Student ID with clear error message.</div>
         </div>
       </div>
@@ -445,7 +475,7 @@
           <div class="wf-body">
             <div class="wf-box tint-green" style="text-align:center;padding:11px 8px;">
               <span class="pin pin-abs">2</span>
-              <div style="font-size:10px;font-weight:700;">CALCULATED GPA</div>
+              <div style="font-size:10px;font-weight:700;">SEMESTER GPA</div>
               <div style="font-size:24px;font-weight:700;color:#1e5631;margin:2px 0;">3.65 / 4.00</div>
               <span class="wf-tag green">Dean's List &amp; Full Scholarship Eligible</span>
             </div>
@@ -471,16 +501,10 @@
             </div>
             <div class="wf-btn outline">New Calculation</div>
           </div>
-          <div class="wf-nav">
-            <div>Info</div>
-            <div class="active">Calculate</div>
-            <div>Books</div>
-            <div>Admin</div>
-          </div>
         </div>
         <div class="annotations">
           <h3>Annotations</h3>
-          <div class="ann-item"><span class="pin">1</span><div><strong>Back Button:</strong> Returns user to Screen 2.</div></div>
+          <div class="ann-item"><span class="pin">1</span><div><strong>Back Button:</strong> Returns user to Screen 2. This page opens full screen, so it has no bottom navigation.</div></div>
           <div class="ann-item"><span class="pin">2</span><div><strong>GPA Result Box:</strong> Displays calculated GPA and scholarship eligibility tier.</div></div>
           <div class="ann-item"><span class="pin">3</span><div><strong>Workload Summary:</strong> Shows total credits and recommended weekly study hours.</div></div>
           <div class="ann-item"><span class="pin">4</span><div><strong>Study Advice Box:</strong> Tailored tip based on the calculated GPA range.</div></div>
@@ -504,7 +528,7 @@
           <div class="wf-body">
             <div class="wf-row" style="position:relative;">
               <div class="wf-input" style="margin:0;">Search subject (e.g. Python)</div>
-              <div class="wf-btn navy" style="max-width:48px;padding:4px;">Go</div>
+              <div class="wf-btn navy" style="max-width:54px;padding:4px;">Search</div>
               <span class="pin pin-abs">1</span>
             </div>
             <div style="position:relative;">
@@ -544,9 +568,8 @@
           </div>
           <div class="wf-nav">
             <div>Info</div>
-            <div>Calculate</div>
             <div class="active">Books</div>
-            <div>Admin</div>
+            <div>Calculate</div>
           </div>
         </div>
         <div class="annotations">
@@ -555,6 +578,7 @@
           <div class="ann-item"><span class="pin">2</span><div><strong>Quick Topic Tags:</strong> One-tap presets for popular study subjects.</div></div>
           <div class="ann-item"><span class="pin">3</span><div><strong>Loading / Error Area:</strong> Displays progress indicator or clear offline/empty error message.</div></div>
           <div class="ann-item"><span class="pin">4</span><div><strong>Book Cards (Details &amp; Read):</strong> Displays cover, access badge, live summary dialog (<strong>Details</strong>), and opens online reader (<strong>Read</strong>).</div></div>
+          <div class="flow-note"><strong>Flow:</strong> Books tab (second tab) &rarr; search &rarr; Details or Read. Books load only when the tab is first opened.</div>
           <div class="flow-note"><strong>SDG 4 Alignment:</strong> Gives free educational book discovery to all students.</div>
         </div>
       </div>
@@ -568,49 +592,48 @@
       </div>
       <div class="wireframe-layout">
         <div class="phone">
+          <div class="wf-homebar">
+            <span class="wf-brand">&larr; <svg class="wf-logo" viewBox="0 0 24 24" aria-label="EduNest logo"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="4" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M4.5 13.5h15a7.5 6.5 0 0 1-15 0z" fill="#2c4a6e"/><path d="M12 4 4.7 8 12 12l6-3.3V13h1.3V8z M7.4 10.7v2.6L12 15.8l4.6-2.5v-2.6L12 13.2z" fill="#b8333a"/></svg> Back to main page</span>
+            <span class="pin">1</span>
+          </div>
           <div class="wf-appbar admin-bar">
             <span>Admin Portal</span>
+            <span class="pin">2</span>
           </div>
           <div class="wf-body" style="justify-content:center;">
             <div class="wf-box" style="padding:12px 10px;">
               <div style="text-align:center;margin-bottom:10px;position:relative;">
-                <span class="pin pin-abs">1</span>
                 <strong>Administrator Login</strong>
               </div>
               <div style="position:relative;">
-                <span class="pin pin-abs">2</span>
+                <span class="pin pin-abs">3</span>
                 <div class="wf-label">Username</div>
                 <div class="wf-input">Enter admin username</div>
                 <div class="wf-label">Password</div>
                 <div class="wf-input">&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;[Show]</div>
               </div>
               <div class="wf-box tint-err" style="font-size:9.5px;margin:6px 0;">
-                <span class="pin pin-abs">3</span>
+                <span class="pin pin-abs">4</span>
                 Error: Invalid username or password
               </div>
               <div class="wf-btn navy" style="margin-top:8px;">
                 Login
-                <span class="pin pin-abs">4</span>
+                <span class="pin pin-abs">5</span>
               </div>
               <div style="font-size:9px;color:#555;text-align:center;margin-top:8px;">
                 SHA-256 hashing &amp; 3-attempt lockout
               </div>
             </div>
           </div>
-          <div class="wf-nav">
-            <div>Info</div>
-            <div>Calculate</div>
-            <div>Books</div>
-            <div class="active-admin">Admin</div>
-          </div>
         </div>
         <div class="annotations">
           <h3>Annotations</h3>
-          <div class="ann-item"><span class="pin">1</span><div><strong>Admin Header:</strong> Navy AppBar distinguishes Admin area from Student tabs.</div></div>
-          <div class="ann-item"><span class="pin">2</span><div><strong>Credential Inputs:</strong> Outlined username field and masked password input with toggle.</div></div>
-          <div class="ann-item"><span class="pin">3</span><div><strong>Error Alert Box:</strong> Displays clear error message on failed login or blank fields.</div></div>
-          <div class="ann-item"><span class="pin">4</span><div><strong>Login Button:</strong> Hashes input with SHA-256 and checks SQLite <code>admins</code> table using parameterized query.</div></div>
-          <div class="flow-note"><strong>Flow:</strong> Valid login &rarr; Screen 6 (Dashboard). Invalid &rarr; stays with error alert.</div>
+          <div class="ann-item"><span class="pin">1</span><div><strong>EduNest Bar:</strong> Tapping anywhere on it returns to the Info page (Screen 1). The Android back button does the same. There is no bottom navigation in the admin area.</div></div>
+          <div class="ann-item"><span class="pin">2</span><div><strong>Admin Header:</strong> Navy AppBar distinguishes the admin area from student screens.</div></div>
+          <div class="ann-item"><span class="pin">3</span><div><strong>Credential Inputs:</strong> Outlined username field and masked password input with toggle.</div></div>
+          <div class="ann-item"><span class="pin">4</span><div><strong>Error Alert Box:</strong> Shows failed logins, blank fields and the 15-second lock after 3 failed attempts.</div></div>
+          <div class="ann-item"><span class="pin">5</span><div><strong>Login Button:</strong> Hashes input with SHA-256 and checks SQLite <code>admins</code> table using parameterized query.</div></div>
+          <div class="flow-note"><strong>Flow:</strong> Screen 1 logo &rarr; Admin Login &rarr; this page. Valid login &rarr; Screen 6. Invalid &rarr; stays with error alert. Leaving the page does not remove the lock.</div>
         </div>
       </div>
     </div>
@@ -623,25 +646,30 @@
       </div>
       <div class="wireframe-layout">
         <div class="phone">
+          <div class="wf-homebar">
+            <span class="wf-brand">&larr; <svg class="wf-logo" viewBox="0 0 24 24" aria-label="EduNest logo"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="4" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M4.5 13.5h15a7.5 6.5 0 0 1-15 0z" fill="#2c4a6e"/><path d="M12 4 4.7 8 12 12l6-3.3V13h1.3V8z M7.4 10.7v2.6L12 15.8l4.6-2.5v-2.6L12 13.2z" fill="#b8333a"/></svg> Back to main page</span>
+            <span class="pin">1</span>
+          </div>
           <div class="wf-appbar admin-bar">
             <span>Admin Dashboard</span>
-            <span style="font-size:10px;">PDF<span class="pin">1</span> Out<span class="pin">2</span></span>
+            <span style="font-size:10px;">PDF<span class="pin">2</span> Out<span class="pin">3</span></span>
           </div>
           <div class="wf-body">
             <div class="wf-row" style="position:relative;">
-              <span class="pin pin-abs">3</span>
+              <span class="pin pin-abs">4</span>
               <div class="wf-box tint-blue" style="text-align:center;"><strong>12</strong><br />Records</div>
               <div class="wf-box tint-red" style="text-align:center;"><strong>5</strong><br />Resources</div>
             </div>
             <div class="wf-row" style="position:relative;">
               <div class="wf-btn navy" style="padding:4px;font-size:10px;">Student Records</div>
               <div class="wf-btn outline" style="padding:4px;font-size:10px;">Resources</div>
-              <span class="pin pin-abs">4</span>
+              <span class="pin pin-abs">5</span>
             </div>
             <div class="wf-box">
-              <span class="pin pin-abs">5</span>
+              <span class="pin pin-abs">6</span>
               <strong>Ali Bin Ahmad</strong> <span class="wf-tag green">GPA 3.65</span><br />
-              Dean's List &bull; 30 hrs/wk
+              Dean's List &bull; 30 hrs/wk<br />
+              <span style="color:#2c4a6e;font-weight:700;">View subjects &#9662;</span> <span class="pin">7</span>
               <div class="wf-row" style="margin-top:5px;">
                 <div class="wf-btn outline" style="padding:2px;font-size:9px;">Edit</div>
                 <div class="wf-btn outline-red" style="padding:2px;font-size:9px;">Delete</div>
@@ -655,26 +683,25 @@
                 <div class="wf-btn outline-red" style="padding:2px;font-size:9px;">Delete</div>
               </div>
             </div>
-            <div class="wf-btn" style="margin-top:auto;">
-              + Add / Import Book from API
-              <span class="pin pin-abs">6</span>
+            <div class="wf-label" style="margin:auto 0 0;">On the Resources tab:</div>
+            <div class="wf-row" style="position:relative;">
+              <div class="wf-btn outline" style="padding:4px;font-size:10px;">+ Add Manual</div>
+              <div class="wf-btn" style="padding:4px;font-size:10px;">Import API Book</div>
+              <span class="pin pin-abs">8</span>
             </div>
-          </div>
-          <div class="wf-nav">
-            <div>Info</div>
-            <div>Calculate</div>
-            <div>Books</div>
-            <div class="active-admin">Admin</div>
           </div>
         </div>
         <div class="annotations">
           <h3>Annotations</h3>
-          <div class="ann-item"><span class="pin">1</span><div><strong>Export Summary PDF (Advanced):</strong> Generates PDF table of all student records.</div></div>
-          <div class="ann-item"><span class="pin">2</span><div><strong>Logout Button:</strong> Clears active admin session and returns to Screen 5.</div></div>
-          <div class="ann-item"><span class="pin">3</span><div><strong>Summary Counters:</strong> Shows live SQLite record and resource counts.</div></div>
-          <div class="ann-item"><span class="pin">4</span><div><strong>Tab Switcher:</strong> Switches between Student Records and Learning Resources CRUD.</div></div>
-          <div class="ann-item"><span class="pin">5</span><div><strong>Edit &amp; Delete Buttons:</strong> Runs SQLite <code>UPDATE</code> (dialog) and <code>DELETE</code> (confirm dialog).</div></div>
-          <div class="ann-item"><span class="pin">6</span><div><strong>Add / API Import (Advanced):</strong> Adds manual resource or imports live book from Open Library API into SQLite.</div></div>
+          <div class="ann-item"><span class="pin">1</span><div><strong>EduNest Bar:</strong> Tapping anywhere on it returns to the Info page (Screen 1). The Android back button does the same. There is no bottom navigation in the admin area. The admin stays logged in.</div></div>
+          <div class="ann-item"><span class="pin">2</span><div><strong>Export Summary PDF (Advanced):</strong> Creates a PDF table of all records, or only the searched ones.</div></div>
+          <div class="ann-item"><span class="pin">3</span><div><strong>Logout Button:</strong> Clears the admin session and shows Screen 5.</div></div>
+          <div class="ann-item"><span class="pin">4</span><div><strong>Summary Counters:</strong> Shows live SQLite record and resource counts.</div></div>
+          <div class="ann-item"><span class="pin">5</span><div><strong>Tab Switcher:</strong> Switches between Student Records and Resources.</div></div>
+          <div class="ann-item"><span class="pin">6</span><div><strong>Edit &amp; Delete Buttons:</strong> Runs SQLite <code>UPDATE</code> (dialog) and <code>DELETE</code> (confirm dialog). Eligibility is set from the GPA.</div></div>
+          <div class="ann-item"><span class="pin">7</span><div><strong>View Subjects:</strong> Expands to show every subject, credit hour and grade the student entered.</div></div>
+          <div class="ann-item"><span class="pin">8</span><div><strong>Add Manual / Import API Book (Advanced):</strong> Two buttons on the Resources tab. Add a resource by hand, or import a book from Open Library into SQLite.</div></div>
+          <div class="flow-note"><strong>Flow:</strong> EduNest bar &rarr; Screen 1, still logged in. Logout &rarr; Screen 5. The dashboard cannot be opened again without logging in.</div>
         </div>
       </div>
     </div>

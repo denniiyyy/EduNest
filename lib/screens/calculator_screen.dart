@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../database/database_helper.dart';
 import '../models/academic_record_model.dart';
 import '../models/student_model.dart';
+import '../utils/academic_rules.dart';
+import '../widgets/safe_dialog.dart';
 import 'result_screen.dart';
 
 class _SubjectRowInput {
@@ -28,18 +30,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   final _studentIdController = TextEditingController();
 
   String _educationLevel = 'Degree';
-  final List<String> _levels = const [
-    'Foundation',
-    'Diploma',
-    'Degree',
-    'Postgraduate',
-  ];
-
   String _semester = 'Semester 1';
-  final List<String> _semesters = List.generate(
-    11,
-    (index) => 'Semester ${index + 1}',
-  );
 
   // Full 4.00 university grading scale (including C- and D+)
   static const Map<String, double> _gradePoints = {
@@ -118,28 +109,29 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     );
   }
 
-  String _determineEligibility(double gpa) {
-    if (gpa >= 3.50) {
-      return "Dean's List & Full Scholarship Eligible";
-    } else if (gpa >= 3.00) {
-      return 'Good Standing & Partial Aid Eligible';
-    } else if (gpa >= 2.50) {
-      return 'Pass - Peer Tutoring Recommended';
-    } else {
-      return 'Academic Support Needed';
-    }
-  }
-
-  // Compute weighted CGPA across multiple saved semester records
-  double _computeCgpa(List<AcademicRecordModel> records) {
-    int sumCredits = 0;
-    double sumPoints = 0;
-    for (final r in records) {
-      sumCredits += r.totalCredits;
-      sumPoints += (r.calculatedGpa * r.totalCredits);
-    }
-    if (sumCredits == 0) return 0.0;
-    return double.parse((sumPoints / sumCredits).toStringAsFixed(2));
+  Future<bool> _confirmReplace() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Semester Already Saved'),
+        content: Text('$_semester is already saved. Replace it?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFB8333A),
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Replace'),
+          ),
+        ],
+      ),
+    );
+    return confirmed == true;
   }
 
   Future<void> _calculateAndSave() async {
@@ -156,6 +148,14 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     setState(() => _isSaving = true);
 
     try {
+      // Ask before replacing a semester this student has already saved
+      final existing = await DatabaseHelper.instance.findSemesterRecord(
+        _studentIdController.text,
+        _semester,
+      );
+      if (!mounted) return;
+      if (existing != null && !await _confirmReplace()) return;
+
       int totalCredits = 0;
       double totalQualityPoints = 0;
       final List<String> subjectLines = [];
@@ -173,11 +173,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
       final double gpa =
           totalCredits > 0 ? totalQualityPoints / totalCredits : 0.0;
+      final double roundedGpa = double.parse(gpa.toStringAsFixed(2));
       int recommendedHours = totalCredits * 2;
       if (gpa < 3.00) {
         recommendedHours += 4;
       }
-      final String eligibility = _determineEligibility(gpa);
+      final String eligibility = eligibilityForGpa(roundedGpa);
       final String timestamp = DateTime.now().toString().substring(0, 16);
       final String subjectsSummary = subjectLines.join('\n');
 
@@ -191,8 +192,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       final studentId =
           await DatabaseHelper.instance.getOrInsertStudent(student);
 
-      // 2. Insert calculation result into SQLite `academic_records` table
+      // 2. Save the result into SQLite `academic_records` table
       final record = AcademicRecordModel(
+        recordId: existing?.recordId,
         studentId: studentId,
         studentName: student.name,
         studentCode: student.studentCode,
@@ -201,13 +203,17 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         subjectsSummary: subjectsSummary,
         totalSubjects: _subjects.length,
         totalCredits: totalCredits,
-        calculatedGpa: double.parse(gpa.toStringAsFixed(2)),
+        calculatedGpa: roundedGpa,
         recommendedHours: recommendedHours,
         eligibilityStatus: eligibility,
         createdAt: timestamp,
       );
-      final recordId =
-          await DatabaseHelper.instance.insertAcademicRecord(record);
+      int? recordId = existing?.recordId;
+      if (recordId == null) {
+        recordId = await DatabaseHelper.instance.insertAcademicRecord(record);
+      } else {
+        await DatabaseHelper.instance.updateAcademicRecord(record);
+      }
 
       final savedRecord = AcademicRecordModel(
         recordId: recordId,
@@ -228,7 +234,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       // 3. Look up all saved semesters for this student to compute overall CGPA
       final allStudentRecords = await DatabaseHelper.instance
           .getRecordsByStudentCode(student.studentCode);
-      final double overallCgpa = _computeCgpa(allStudentRecords);
+      final double overallCgpa = computeCgpa(allStudentRecords);
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -246,7 +252,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             educationLevel: student.educationLevel,
             record: savedRecord,
             overallCgpa: overallCgpa,
-            semesterCount: allStudentRecords.length,
+            semesterCount: newestPerSemester(allStudentRecords).length,
           ),
         ),
       );
@@ -272,11 +278,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     String? errorText;
 
     try {
-      await showDialog<void>(
+      await showDialogUntilClosed(
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, setDialogState) {
-            final double cgpa = _computeCgpa(foundRecords);
+            final double cgpa = computeCgpa(foundRecords);
             final int totalCr = foundRecords.fold(
               0,
               (sum, item) => sum + item.totalCredits,
@@ -308,7 +314,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                         ElevatedButton(
                           onPressed: () async {
                             final studentCode = lookupIdController.text.trim();
-                            if (!RegExp(r'^\d{6,12}$').hasMatch(studentCode)) {
+                            if (!isValidStudentId(studentCode)) {
                               setDialogState(() {
                                 errorText =
                                     'Please enter a valid numeric Student ID (6-12 digits).';
@@ -319,8 +325,10 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                             }
                             final rows = await DatabaseHelper.instance
                                 .getRecordsByStudentCode(studentCode);
+                            // The dialog may be closed while loading
+                            if (!ctx.mounted) return;
                             setDialogState(() {
-                              foundRecords = rows;
+                              foundRecords = newestPerSemester(rows);
                               searched = true;
                               errorText = rows.isEmpty
                                   ? 'No saved records found for Student ID "$studentCode".'
@@ -493,262 +501,267 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       ),
       body: Form(
         key: _formKey,
-        child: ListView(
+        // A ListView removes fields that are scrolled far away, and the form then
+        // skips checking them. A Column keeps every field so all are checked.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          children: [
-            // Check Saved Semesters & CGPA Button
-            SizedBox(
-              width: double.infinity,
-              height: 42,
-              child: OutlinedButton.icon(
-                onPressed: _showStudentHistoryDialog,
-                icon: const Icon(Icons.history, size: 18),
-                label: const Text(
-                  'View My Saved Semesters & CGPA',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: const Color(0xFFEEF4FA),
-                  foregroundColor: const Color(0xFF1E3A5F),
-                  side: const BorderSide(color: Color(0xFF2C4A6E), width: 1.3),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Check Saved Semesters & CGPA Button
+              SizedBox(
+                width: double.infinity,
+                height: 42,
+                child: OutlinedButton.icon(
+                  onPressed: _showStudentHistoryDialog,
+                  icon: const Icon(Icons.history, size: 18),
+                  label: const Text(
+                    'View My Saved Semesters & CGPA',
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-
-            // Section 1: Student Details Box
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: const Color(0xFF333333), width: 1.2),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    '1. Student Details',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _nameController,
-                    decoration: _outlinedInput('Full Name *', hint: 'e.g. Ali Bin Ahmad'),
-                    validator: (value) {
-                      if (value == null || value.trim().isEmpty) {
-                        return 'Full name is required.';
-                      }
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: _studentIdController,
-                    keyboardType: TextInputType.number,
-                    decoration: _outlinedInput(
-                      'Student ID *',
-                      hint: 'e.g. 52213124001',
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: const Color(0xFFEEF4FA),
+                    foregroundColor: const Color(0xFF1E3A5F),
+                    side: const BorderSide(color: Color(0xFF2C4A6E), width: 1.3),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
                     ),
-                    validator: (value) {
-                      final studentCode = value?.trim() ?? '';
-                      if (studentCode.isEmpty) {
-                        return 'Student ID is required.';
-                      }
-                      if (!RegExp(r'^\d{6,12}$').hasMatch(studentCode)) {
-                        return 'Enter a valid numeric Student ID (6-12 digits).';
-                      }
-                      return null;
-                    },
                   ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    initialValue: _educationLevel,
-                    decoration: _outlinedInput('Education Level'),
-                    items: _levels
-                        .map((lvl) => DropdownMenuItem(value: lvl, child: Text(lvl)))
-                        .toList(),
-                    onChanged: (value) {
-                      if (value != null) setState(() => _educationLevel = value);
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    initialValue: _semester,
-                    decoration: _outlinedInput('Semester'),
-                    items: _semesters
-                        .map((sem) => DropdownMenuItem(value: sem, child: Text(sem)))
-                        .toList(),
-                    onChanged: (value) {
-                      if (value != null) setState(() => _semester = value);
-                    },
-                  ),
-                ],
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
+              const SizedBox(height: 14),
 
-            // Section 2: Subjects & Grades Box
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: const Color(0xFF333333), width: 1.2),
-                borderRadius: BorderRadius.circular(6),
+              // Section 1: Student Details Box
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: const Color(0xFF333333), width: 1.2),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      '1. Student Details',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _nameController,
+                      decoration: _outlinedInput('Full Name *', hint: 'e.g. Ali Bin Ahmad'),
+                      validator: (value) {
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Full name is required.';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    TextFormField(
+                      controller: _studentIdController,
+                      keyboardType: TextInputType.number,
+                      decoration: _outlinedInput(
+                        'Student ID *',
+                        hint: 'e.g. 52213124001',
+                      ),
+                      validator: (value) {
+                        final studentCode = value?.trim() ?? '';
+                        if (studentCode.isEmpty) {
+                          return 'Student ID is required.';
+                        }
+                        if (!isValidStudentId(studentCode)) {
+                          return 'Enter a valid numeric Student ID (6-12 digits).';
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      initialValue: _educationLevel,
+                      decoration: _outlinedInput('Education Level'),
+                      items: educationLevels
+                          .map((lvl) => DropdownMenuItem(value: lvl, child: Text(lvl)))
+                          .toList(),
+                      onChanged: (value) {
+                        if (value != null) setState(() => _educationLevel = value);
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      initialValue: _semester,
+                      decoration: _outlinedInput('Semester'),
+                      items: semesterNames
+                          .map((sem) => DropdownMenuItem(value: sem, child: Text(sem)))
+                          .toList(),
+                      onChanged: (value) {
+                        if (value != null) setState(() => _semester = value);
+                      },
+                    ),
+                  ],
+                ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        '2. Subjects & Grades',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                      ),
-                      Text(
-                        '${_subjects.length} subject(s)',
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  ...List.generate(_subjects.length, (index) {
-                    final row = _subjects[index];
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFAFAFA),
-                        border: Border.all(color: Colors.grey.shade500),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Column(
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: TextFormField(
-                                  controller: row.nameController,
-                                  decoration: _outlinedInput(
-                                    'Subject ${index + 1} *',
-                                    hint: 'e.g. Mobile Computing',
+              const SizedBox(height: 16),
+
+              // Section 2: Subjects & Grades Box
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: const Color(0xFF333333), width: 1.2),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          '2. Subjects & Grades',
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          '${_subjects.length} subject(s)',
+                          style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    ...List.generate(_subjects.length, (index) {
+                      final row = _subjects[index];
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFAFAFA),
+                          border: Border.all(color: Colors.grey.shade500),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: TextFormField(
+                                    controller: row.nameController,
+                                    decoration: _outlinedInput(
+                                      'Subject ${index + 1} *',
+                                      hint: 'e.g. Mobile Computing',
+                                    ),
+                                    validator: (value) {
+                                      if (value == null || value.trim().isEmpty) {
+                                        return 'Enter subject name';
+                                      }
+                                      return null;
+                                    },
                                   ),
-                                  validator: (value) {
-                                    if (value == null || value.trim().isEmpty) {
-                                      return 'Enter subject name';
-                                    }
-                                    return null;
-                                  },
                                 ),
-                              ),
-                              IconButton(
-                                tooltip: 'Remove Subject',
-                                icon: const Icon(Icons.close, color: Color(0xFFA61C1C)),
-                                onPressed: () => _removeSubject(index),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: TextFormField(
-                                  controller: row.creditController,
-                                  keyboardType: TextInputType.number,
-                                  decoration: _outlinedInput('Credits (1-6) *'),
-                                  validator: (value) {
-                                    final parsed = int.tryParse(value?.trim() ?? '');
-                                    if (parsed == null || parsed < 1 || parsed > 6) {
-                                      return 'Enter 1 to 6';
-                                    }
-                                    return null;
-                                  },
+                                IconButton(
+                                  tooltip: 'Remove Subject',
+                                  icon: const Icon(Icons.close, color: Color(0xFFA61C1C)),
+                                  onPressed: () => _removeSubject(index),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: DropdownButtonFormField<String>(
-                                  initialValue: row.grade,
-                                  decoration: _outlinedInput('Grade'),
-                                  items: _gradePoints.keys
-                                      .map(
-                                        (g) => DropdownMenuItem(
-                                          value: g,
-                                          child: Text(
-                                            '$g (${_gradePoints[g]!.toStringAsFixed(2)})',
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: TextFormField(
+                                    controller: row.creditController,
+                                    keyboardType: TextInputType.number,
+                                    decoration: _outlinedInput('Credits (1-6) *'),
+                                    validator: (value) {
+                                      final parsed = int.tryParse(value?.trim() ?? '');
+                                      if (parsed == null || parsed < 1 || parsed > 6) {
+                                        return 'Enter 1 to 6';
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: DropdownButtonFormField<String>(
+                                    initialValue: row.grade,
+                                    decoration: _outlinedInput('Grade'),
+                                    items: _gradePoints.keys
+                                        .map(
+                                          (g) => DropdownMenuItem(
+                                            value: g,
+                                            child: Text(
+                                              '$g (${_gradePoints[g]!.toStringAsFixed(2)})',
+                                            ),
                                           ),
-                                        ),
-                                      )
-                                      .toList(),
-                                  onChanged: (value) {
-                                    if (value != null) {
-                                      setState(() => row.grade = value);
-                                    }
-                                  },
+                                        )
+                                        .toList(),
+                                    onChanged: (value) {
+                                      if (value != null) {
+                                        setState(() => row.grade = value);
+                                      }
+                                    },
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    }),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        onPressed: _addSubject,
+                        icon: const Icon(Icons.add),
+                        label: const Text('Add Another Subject'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF222222),
+                          side: const BorderSide(color: Color(0xFF333333), width: 1.3),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(5),
                           ),
-                        ],
-                      ),
-                    );
-                  }),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: _addSubject,
-                      icon: const Icon(Icons.add),
-                      label: const Text('Add Another Subject'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF222222),
-                        side: const BorderSide(color: Color(0xFF333333), width: 1.3),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(5),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 18),
+              const SizedBox(height: 18),
 
-            // Submit Button
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: ElevatedButton.icon(
-                onPressed: _isSaving ? null : _calculateAndSave,
-                icon: _isSaving
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : const Icon(Icons.check_circle_outline),
-                label: Text(
-                  _isSaving ? 'Calculating & Saving...' : 'Calculate & Save Result',
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFB8333A),
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(6),
-                    side: const BorderSide(color: Color(0xFF222222), width: 1.5),
+              // Submit Button
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton.icon(
+                  onPressed: _isSaving ? null : _calculateAndSave,
+                  icon: _isSaving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(Icons.check_circle_outline),
+                  label: Text(
+                    _isSaving ? 'Calculating & Saving...' : 'Calculate & Save Result',
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFB8333A),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(6),
+                      side: const BorderSide(color: Color(0xFF222222), width: 1.5),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
