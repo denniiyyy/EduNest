@@ -5,6 +5,7 @@ import '../models/app_settings.dart';
 import '../models/student_model.dart';
 import '../theme/app_colors.dart';
 import '../utils/academic_rules.dart';
+import '../widgets/gradient_bar.dart';
 import '../widgets/outlined_input.dart';
 import '../widgets/safe_dialog.dart';
 import 'result_screen.dart';
@@ -546,7 +547,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('GPA & Study Calculator'),
-        backgroundColor: AppColors.of(context).primary,
+        flexibleSpace: const GradientBar(),
+        backgroundColor: AppColors.of(context).gradientEdge,
         foregroundColor: AppColors.of(context).onFilled,
         elevation: 0,
         actions: [

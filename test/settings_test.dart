@@ -217,7 +217,15 @@ void main() {
 
     for (final c in [AppColors.light, AppColors.dark]) {
       final pairs = [
-        for (final fill in [c.primary, c.admin, c.error, c.success, c.message])
+        for (final fill in [
+          c.gradientCentre,
+          c.gradientEdge,
+          c.primary,
+          c.admin,
+          c.error,
+          c.success,
+          c.message,
+        ])
           (c.onFilled, fill),
         for (final back in [c.page, c.card, c.innerCard, c.mutedFill]) ...[
           (c.text, back),

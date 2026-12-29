@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/academic_record_model.dart';
 import '../services/pdf_service.dart';
 import '../theme/app_colors.dart';
+import '../widgets/gradient_bar.dart';
 
 class ResultScreen extends StatelessWidget {
   final String studentName;
@@ -77,7 +78,8 @@ class ResultScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Academic Result'),
-        backgroundColor: AppColors.of(context).primary,
+        flexibleSpace: const GradientBar(),
+        backgroundColor: AppColors.of(context).gradientEdge,
         foregroundColor: AppColors.of(context).onFilled,
         elevation: 0,
       ),

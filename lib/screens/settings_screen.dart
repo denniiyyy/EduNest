@@ -4,6 +4,7 @@ import '../models/app_settings.dart';
 import '../theme/app_colors.dart';
 import '../utils/academic_rules.dart';
 import '../widgets/edunest_logo.dart';
+import '../widgets/gradient_bar.dart';
 import '../widgets/outlined_input.dart';
 
 // Full-screen page for everyone, opened from the top bar on the Info page
@@ -247,7 +248,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings'),
-        backgroundColor: AppColors.of(context).primary,
+        flexibleSpace: const GradientBar(),
+        backgroundColor: AppColors.of(context).gradientEdge,
         foregroundColor: AppColors.of(context).onFilled,
         elevation: 0,
       ),

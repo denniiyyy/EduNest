@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 // Use it in a widget like this: AppColors.of(context).primary
 class AppColors {
   // Student screens
-  final Color primary; // bars and filled buttons
+  final Color gradientCentre; // bars and SDG 4 card, see GradientBar
+  final Color gradientEdge;
+  final Color primary; // filled buttons
   final Color accent; // icons, links, selected tab, focused border
   final Color primaryDarkText; // heading on primaryTint
-  final Color primaryTint; // SDG 4 card, resources counter
+  final Color primaryTint; // resources counter
 
   // Admin screens and secondary buttons
   final Color admin; // bars and filled buttons
@@ -37,6 +39,8 @@ class AppColors {
   final Color message; // plain snackbars
 
   const AppColors({
+    required this.gradientCentre,
+    required this.gradientEdge,
     required this.primary,
     required this.accent,
     required this.primaryDarkText,
@@ -65,10 +69,12 @@ class AppColors {
   });
 
   static const light = AppColors(
-    primary: Color(0xFF2E7D32),
-    accent: Color(0xFF2E7D32),
-    primaryDarkText: Color(0xFF1B5E20),
-    primaryTint: Color(0xFFE8F5E9),
+    gradientCentre: Color(0xFF007B64),
+    gradientEdge: Color(0xFF00624E),
+    primary: Color(0xFF18725F),
+    accent: Color(0xFF18725F),
+    primaryDarkText: Color(0xFF0B5D47),
+    primaryTint: Color(0xFFE3F2ED),
     admin: Color(0xFF2C4A6E),
     adminText: Color(0xFF2C4A6E),
     adminTint: Color(0xFFEEF4FA),
@@ -93,10 +99,12 @@ class AppColors {
   );
 
   static const dark = AppColors(
-    primary: Color(0xFF1B5E20),
-    accent: Color(0xFF81C784),
-    primaryDarkText: Color(0xFFA5D6A7),
-    primaryTint: Color(0xFF1B2E1D),
+    gradientCentre: Color(0xFF005241),
+    gradientEdge: Color(0xFF003B2F),
+    primary: Color(0xFF18725F),
+    accent: Color(0xFF5FCBA6),
+    primaryDarkText: Color(0xFFA8E0CC),
+    primaryTint: Color(0xFF16302A),
     admin: Color(0xFF2C4A6E),
     adminText: Color(0xFF9CC2EA),
     adminTint: Color(0xFF1C2A3A),

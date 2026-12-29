@@ -4,6 +4,7 @@ import '../database/database_helper.dart';
 import '../models/learning_resource_model.dart';
 import '../theme/app_colors.dart';
 import '../widgets/edunest_logo.dart';
+import '../widgets/gradient_bar.dart';
 
 class InfoScreen extends StatefulWidget {
   // Goes up by one on every tab change and every return from the admin area
@@ -178,7 +179,8 @@ class _InfoScreenState extends State<InfoScreen> {
         leading: _buildLogoButton(),
         titleSpacing: 4,
         title: const Text('EduNest'),
-        backgroundColor: AppColors.of(context).primary,
+        flexibleSpace: const GradientBar(),
+        backgroundColor: AppColors.of(context).gradientEdge,
         foregroundColor: AppColors.of(context).onFilled,
         elevation: 0,
         actions: [
@@ -208,38 +210,42 @@ class _InfoScreenState extends State<InfoScreen> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   // SDG 4 Info Box
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: AppColors.of(context).primaryTint,
-                      border: Border.all(color: AppColors.of(context).border, width: 1.5),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(Icons.school, color: AppColors.of(context).accent),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'SDG 4: Quality Education',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.of(context).primaryDarkText,
+                  GradientBar(
+                    radius: 1.2,
+                    border: Border.all(color: AppColors.of(context).border, width: 1.5),
+                    borderRadius: BorderRadius.circular(6),
+                    child: Padding(
+                      padding: const EdgeInsets.all(15.5), // 14 plus the border
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.school, color: AppColors.of(context).onFilled),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  'SDG 4: Quality Education',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.of(context).onFilled,
+                                  ),
                                 ),
                               ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'EduNest is a platform that helps students with their studies. It allows students to check their GPA, record their weekly study hours, see if they are eligible for scholarships, and find free textbooks. The main goal is to make education easier and more accessible for everyone.',
+                            style: TextStyle(
+                              fontSize: 13.5,
+                              height: 1.4,
+                              color: AppColors.of(context).onFilled,
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'EduNest is a platform that helps students with their studies. It allows students to check their GPA, record their weekly study hours, see if they are eligible for scholarships, and find free textbooks. The main goal is to make education easier and more accessible for everyone.',
-                          style: TextStyle(fontSize: 13.5, height: 1.4),
-                        ),
-                      ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 14),

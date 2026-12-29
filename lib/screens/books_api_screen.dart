@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/book_api_service.dart';
 import '../theme/app_colors.dart';
+import '../widgets/gradient_bar.dart';
 
 class BooksApiScreen extends StatefulWidget {
   const BooksApiScreen({super.key});
@@ -280,7 +281,8 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Free Books (Open Library API)'),
-        backgroundColor: AppColors.of(context).primary,
+        flexibleSpace: const GradientBar(),
+        backgroundColor: AppColors.of(context).gradientEdge,
         foregroundColor: AppColors.of(context).onFilled,
         elevation: 0,
       ),

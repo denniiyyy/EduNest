@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../models/admin_session.dart';
 import '../theme/app_colors.dart';
 import '../widgets/edunest_logo.dart';
+import '../widgets/gradient_bar.dart';
 import 'admin_dashboard_screen.dart';
 import 'admin_login_screen.dart';
 
@@ -36,30 +37,32 @@ class _AdminPortalScreenState extends State<AdminPortalScreen> {
   Widget _buildEduNestBar() {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light, // white status bar icons
-      child: Material(
-        color: AppColors.of(context).primary,
-        child: InkWell(
-          onTap: () => Navigator.pop(context),
-          child: SafeArea(
-            bottom: false,
-            child: SizedBox(
-              height: 48,
-              child: Row(
-                children: [
-                  const SizedBox(width: 16),
-                  Icon(Icons.arrow_back, color: AppColors.of(context).onFilled),
-                  const SizedBox(width: 12),
-                  const EduNestLogo(size: 30),
-                  const SizedBox(width: 10),
-                  Text(
-                    'Back to main page',
-                    style: TextStyle(
-                      color: AppColors.of(context).onFilled,
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
+      child: GradientBar(
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            onTap: () => Navigator.pop(context),
+            child: SafeArea(
+              bottom: false,
+              child: SizedBox(
+                height: 48,
+                child: Row(
+                  children: [
+                    const SizedBox(width: 16),
+                    Icon(Icons.arrow_back, color: AppColors.of(context).onFilled),
+                    const SizedBox(width: 12),
+                    const EduNestLogo(size: 30),
+                    const SizedBox(width: 10),
+                    Text(
+                      'Back to main page',
+                      style: TextStyle(
+                        color: AppColors.of(context).onFilled,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
