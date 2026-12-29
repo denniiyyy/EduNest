@@ -288,6 +288,22 @@
       padding: 1px 0;
     }
 
+    .wf-choice {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .wf-preview {
+      width: 40px;
+      height: 17px;
+      border: 1px solid #999;
+      border-radius: 2px;
+      font-size: 9px;
+      line-height: 15px;
+      text-align: center;
+      color: #777;
+    }
+
     /* Simple numbered annotation markers */
     .pin {
       display: inline-flex;
@@ -739,7 +755,7 @@
         <span class="screen-role">USER: SETTINGS</span>
       </div>
       <div class="wireframe-layout">
-        <div class="phone">
+        <div class="phone" style="height:590px;">
           <div class="wf-appbar">
             <span>&larr; Settings</span>
             <span class="pin">1</span>
@@ -760,6 +776,14 @@
             </div>
             <div class="wf-box">
               <span class="pin pin-abs">4</span>
+              <div class="wf-label">Background</div>
+              <div class="wf-radio wf-choice">&#9675; None <span class="wf-preview"></span></div>
+              <div class="wf-radio wf-choice">&#9673; Geometry <span class="wf-preview">&#9651; &#9634;</span></div>
+              <div class="wf-radio wf-choice">&#9675; Circles and Stripes <span class="wf-preview">&#9678; //</span></div>
+              <div class="wf-radio wf-choice">&#9675; Circuit <span class="wf-preview">&#9675;&#9472;&#9675;</span></div>
+            </div>
+            <div class="wf-box">
+              <span class="pin pin-abs">5</span>
               <div class="wf-label">My details</div>
               <div class="wf-input">Full Name</div>
               <div class="wf-input">Student ID</div>
@@ -770,7 +794,7 @@
               </div>
             </div>
             <div class="wf-box">
-              <span class="pin pin-abs">5</span>
+              <span class="pin pin-abs">6</span>
               <div class="wf-label">About EduNest</div>
               <span class="wf-brand"><svg class="wf-logo" viewBox="0 0 24 24" aria-label="EduNest logo"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="4" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M4.5 13.5h15a7.5 6.5 0 0 1-15 0z" fill="#2c4a6e"/><path d="M12 4 4.7 8 12 12l6-3.3V13h1.3V8z M7.4 10.7v2.6L12 15.8l4.6-2.5v-2.6L12 13.2z" fill="#18725f"/></svg> <span>Version 1.0.0</span></span>
               <div style="font-size:9.5px;color:#555;">Book data comes from Open Library.</div>
@@ -782,8 +806,9 @@
           <div class="ann-item"><span class="pin">1</span><div><strong>Back Button:</strong> Returns to Screen 1. This page opens full screen, so it has no bottom navigation.</div></div>
           <div class="ann-item"><span class="pin">2</span><div><strong>Appearance:</strong> Light (default), Dark or the phone's own setting. The whole app changes at once, and a half-filled calculator form is kept.</div></div>
           <div class="ann-item"><span class="pin">3</span><div><strong>Text Size:</strong> Normal follows the phone. Large is about 15% bigger than that.</div></div>
-          <div class="ann-item"><span class="pin">4</span><div><strong>My Details:</strong> All optional. A Student ID must have 6&ndash;12 digits. Saved details fill in an untouched calculator form and never replace typed text.</div></div>
-          <div class="ann-item"><span class="pin">5</span><div><strong>About:</strong> Shows the logo, app version, SDG 4 purpose and the source of the book data.</div></div>
+          <div class="ann-item"><span class="pin">4</span><div><strong>Background:</strong> A faint line pattern behind the student pages, with a small preview of each choice. Geometry is the default. Admin pages stay plain.</div></div>
+          <div class="ann-item"><span class="pin">5</span><div><strong>My Details:</strong> All optional. A Student ID must have 6&ndash;12 digits. Saved details fill in an untouched calculator form and never replace typed text.</div></div>
+          <div class="ann-item"><span class="pin">6</span><div><strong>About:</strong> Shows the logo, app version, SDG 4 purpose and the source of the book data.</div></div>
           <div class="flow-note"><strong>Flow:</strong> Screen 1 logo &rarr; Settings &rarr; this page. No login is needed.</div>
           <div class="flow-note"><strong>Storage:</strong> Choices are saved with <code>shared_preferences</code> and are still there after a restart. The admin password and login are never stored here.</div>
         </div>

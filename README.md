@@ -14,7 +14,7 @@ EduNest is an Android mobile application built with **Flutter / Dart** and **SQL
 - **Free Books Finder (`Books` tab):** Searches free educational books live using the **Open Library REST API**, includes quick topic filters (`Cybersecurity`, `Mobile Computing`, `Artificial Intelligence`, `Mathematics`, `Python`, `Study Skills`), shows a book summary dialog, and opens online readable books via `url_launcher`.
 - **GPA & Study Calculator (`Calculate` tab):** Enter student details and dynamic subject rows (credits + grades) to calculate GPA, recommended weekly study hours, and scholarship/aid eligibility, with full input validation and error messages. The app asks before replacing a semester that is already saved, and before resetting a form that has been changed.
 - **Academic Result & PDF Export:** Displays calculated GPA, credits, study plan, and recommendations, with an option to **export a formatted PDF report** (`pdf` + `printing`).
-- **Settings (Info page: tap the logo, then `Settings`):** No login needed. Choose Light, Dark or the phone's own setting, choose Normal or Large text, and save optional details that fill in the calculator. Choices are kept with `shared_preferences`.
+- **Settings (Info page: tap the logo, then `Settings`):** No login needed. Choose Light, Dark or the phone's own setting, choose Normal or Large text, pick a faint background pattern for the student pages (None, Geometry, Circles and Stripes, Circuit), and save optional details that fill in the calculator. Choices are kept with `shared_preferences`.
 
 ### Admin Module
 - **Admin Login (Info page: tap the logo, then `Admin Login`):** Opens as a separate full-screen area with a green "Back to main page" bar. Authenticated with **SHA-256** hashed passwords stored in SQLite (`crypto`) and parameterized queries to prevent SQL injection. Three failed attempts lock the login for 15 seconds.
@@ -53,7 +53,7 @@ EduNest is an Android mobile application built with **Flutter / Dart** and **SQL
 │   ├── services/                   # Open Library API service & PDF export service
 │   ├── theme/                      # AppColors (light and dark sets) & app themes
 │   ├── utils/                      # Shared rules (eligibility, CGPA, Student ID, links)
-│   ├── widgets/                    # EduNest logo, gradient bar, input style & dialog helper
+│   ├── widgets/                    # EduNest logo, gradient bar, background patterns, input style & dialog helper
 │   └── main.dart                   # App entry point & bottom navigation shell
 ├── test/                           # Widget and database tests
 └── pubspec.yaml                    # Flutter dependencies

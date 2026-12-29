@@ -15,7 +15,7 @@
 | **SDG Alignment** | ×1 (5) | Directly addresses **SDG 4 (Quality Education — Targets 4.3 and 4.4)** with well-defined scope: GPA/study planning, scholarship eligibility guidance, and free open educational books. |
 | **Structure & Layout** | ×1 (5) | Consistent 3-tab bottom navigation (Info, Books, Calculate), a separate full-screen admin area and Settings page, clear visual hierarchy, card-based sections, and clean form validation. Every colour comes from one file, so all 7 screens look consistent in light and dark mode. |
 | **UI Components** | ×2 (10) | Complete set of mobile UI components: AppBar headers, cards, text fields, dropdowns, dynamic subject rows, primary/secondary buttons, dialogs, SnackBars, search bar, checkbox, radio buttons, expandable subject list, bottom navigation bar, and a clickable EduNest logo that opens a vertical top navigation bar. Student headers share one reusable emerald gradient bar. |
-| **Creativity** | ×1 (5) | Combines academic self-assessment (GPA + study hours + scholarship eligibility) with live Open Library book discovery, instant PDF study reports, and cybersecurity-aware SHA-256 admin authentication. Students can also personalise the app with dark mode, larger text and saved details that fill in the calculator. |
+| **Creativity** | ×1 (5) | Combines academic self-assessment (GPA + study hours + scholarship eligibility) with live Open Library book discovery, instant PDF study reports, and cybersecurity-aware SHA-256 admin authentication. Students can also personalise the app with dark mode, larger text, a choice of background patterns drawn in code, and saved details that fill in the calculator. |
 | **Clarity of Wireframe (Annotation)** | ×2 (10) | 7 distinct annotated low-fidelity screens (exceeding the minimum of 4) with numbered callouts explaining each element's purpose and user flow role (Section 4 + `EduNest_Wireframes.html`). |
 | **User Page** | ×2 (10) | All 4 core elements (**Info**, **Input**, **Calculation**, **Display Result**) + **2 Advanced Features** (**Open Library REST API** book search + **PDF Result Export**). |
 | **Admin Page** | ×2 (10) | All 4 core elements (**Login**, **View All Data**, **Update & Delete**, **Logout**) + **2 Advanced Features** (**Import API Books to SQLite** + **Export All Records Summary PDF**), secured with SHA-256 password hashing and a login lockout. |
@@ -48,6 +48,7 @@ University and college students—especially those from lower-income backgrounds
 * **Emerald Gradient Headers:** The student bars and the SDG 4 card fade softly from `#007B64` in the middle to `#00624E` at the sides. The calm green suits a study app, the gradient makes the header easy to tell apart from the page, and white text on it stays readable (at least 5.2:1). Buttons, tabs and inputs keep flat colours so their text stays clear.
 * **Dark Mode:** Students often study at night. A dark page is less bright in a dark room, and each student can choose Light, Dark or the phone's own setting.
 * **Text Size:** The app follows the phone's text size, and Large adds about 15% for students who find small text hard to read.
+* **Background Patterns:** A faint line pattern makes the student pages feel more personal and engaging, and each student can pick one or turn it off. The lines use only 14% opacity and cards stay solid, so text stays readable. Admin pages stay plain because they show a lot of data.
 * **Reset Confirmation:** Reset removes everything the student typed, and the button is easy to tap by accident. The app asks first, and only the final Reset button is red.
 * **Less Typing:** Optional saved details fill in the name, Student ID and education level, because typing on a phone is slow. They never replace text the student has already typed.
 * **Offline-First Core with Online Enhancement:** Core calculations and saved resources work offline via SQLite, while external book search gracefully handles offline/network errors with clear user prompts.
@@ -84,6 +85,7 @@ University and college students—especially those from lower-income backgrounds
   * Open **Settings** from the top navigation bar without logging in:
     * **Appearance:** Light (default), Dark or Use phone setting.
     * **Text size:** Normal or Large.
+    * **Background:** None, Geometry (default), Circles and Stripes or Circuit, shown behind the student pages.
     * **My details:** save or clear an optional name, Student ID and education level, which fill in an untouched calculator form.
     * **About EduNest:** app version, purpose and source of the book data.
   * Keep the Settings choices after the app is closed and reopened.
@@ -106,7 +108,7 @@ University and college students—especially those from lower-income backgrounds
 * **SQL Injection Prevention:** All SQLite queries use parameterized placeholders (`whereArgs: [...]`) instead of joining user input into the SQL text.
 * **Input Validation:** Client-side regex & numeric validation rejects empty fields, non-numeric Student IDs, and invalid credit hour ranges, showing explicit error messages.
 * **Settings Storage:** Settings and My details are kept in the app's own storage with `shared_preferences`. The admin password and login session are never stored there.
-* **Usability:** Changing the theme or text size applies at once and does not clear a half-filled calculator form, change the tab or log the admin out.
+* **Usability:** Changing the theme, text size or background applies at once and does not clear a half-filled calculator form, change the tab or log the admin out.
 
 ---
 
@@ -126,7 +128,7 @@ flowchart TD
     T1 --> Logo["Tap EduNest Logo"] --> TopBar["Top Navigation Bar Opens"]
     TopBar -- "Admin Login / Dashboard" --> AdminArea["Admin Area (see 3.2)"]
     TopBar -- "Settings" --> Settings["Settings Screen"]
-    Settings --> Look["Choose Light / Dark / Phone Setting & Text Size"] --> Saved["Saved on the Phone, Applied at Once"]
+    Settings --> Look["Choose Light / Dark / Phone Setting, Text Size & Background"] --> Saved["Saved on the Phone, Applied at Once"]
     Settings --> Details["Save or Clear My Details"] --> Saved
 
     T2 --> SearchInput["Enter Subject / Keyword"]
@@ -297,20 +299,22 @@ flowchart TD
 
 ---
 
-### Screen 7: Settings *(User — Appearance, Text Size, My Details, About)*
+### Screen 7: Settings *(User — Appearance, Text Size, Background, My Details, About)*
 * **Header:** Emerald gradient AppBar titled **"Settings"** with a Back arrow.
 * **Body:**
   * **Section A — Appearance:** Radio buttons for **Light** *(default)*, **Dark** and **Use phone setting**.
   * **Section B — Text size:** Radio buttons for **Normal** *(default)* and **Large**.
-  * **Section C — My details:** Optional **Full Name**, **Student ID** and **Education Level**, the note *"Saved on this phone only."*, and **Clear** and **Save** buttons.
-  * **Section D — About EduNest:** Logo, app version, one sentence on SDG 4, and *"Book data comes from Open Library."*
+  * **Section C — Background:** Radio buttons for **None**, **Geometry** *(default)*, **Circles and Stripes** and **Circuit**, each with a small preview box.
+  * **Section D — My details:** Optional **Full Name**, **Student ID** and **Education Level**, the note *"Saved on this phone only."*, and **Clear** and **Save** buttons.
+  * **Section E — About EduNest:** Logo, app version, one sentence on SDG 4, and *"Book data comes from Open Library."*
 * **Navigation:** No bottom navigation. The page opens full screen from the top navigation bar on Screen 1 and needs no login.
 * **Annotations:**
   1. **Back Navigation Arrow:** Returns to Screen 1.
   2. **Appearance Choices:** Changes the whole app at once, without clearing a half-filled calculator form.
   3. **Text Size Choices:** Normal follows the phone's text size. Large is about 15% bigger than that.
-  4. **My Details Form:** Uses the same Student ID check as the calculator. Saved details fill in an untouched form and never replace typed text.
-  5. **About Card:** Shows the version and credits the source of the book data.
+  4. **Background Choices:** Changes the faint pattern behind the student pages at once. Admin pages stay plain.
+  5. **My Details Form:** Uses the same Student ID check as the calculator. Saved details fill in an untouched form and never replace typed text.
+  6. **About Card:** Shows the version and credits the source of the book data.
 
 ---
 
@@ -665,12 +669,39 @@ Widget build(BuildContext context) {
 
 One small widget draws the gradient for all student headers and the SDG 4 card. The colours come from `AppColors.of(context)`, which picks the light or dark set from the current theme.
 
+### 6.11 Drawing the background pattern
+**File:** `lib/widgets/pattern_background.dart`
+
+```dart
+// Repeat the tile from the top left until the area is full.
+// All lines are in one path, so lines that touch do not look darker.
+final lines = Path();
+final dots = Path();
+for (double y = 0; y < size.height; y += tileSize) {
+  for (double x = 0; x < size.width; x += tileSize) {
+    lines.addPath(_tileLines(), Offset(x, y));
+    dots.addPath(_tileDots(), Offset(x, y));
+  }
+}
+
+final linePaint = Paint()
+  ..color = lineColor
+  ..style = PaintingStyle.stroke
+  ..strokeWidth = 1.5
+  ..strokeCap = StrokeCap.round
+  ..strokeJoin = StrokeJoin.round;
+canvas.drawPath(lines, linePaint);
+canvas.drawPath(dots, Paint()..color = lineColor);
+```
+
+Each pattern is one 120 x 120 tile. The painter copies the tile across and down until the page is full, then draws it in one faint colour. No image files are needed, and the pattern stays sharp on every screen.
+
 ---
 
 ## 7. Conclusion & Future Enhancements
 
 ### 7.1 Conclusion
-EduNest supports SDG 4 (Targets 4.3 and 4.4) by putting three study tasks in one Android app: checking GPA and CGPA, planning weekly study hours, and finding free books. Students enter their results, get an eligibility status and advice, and can export a PDF report. Dark mode, larger text and saved details let each student set up the app in a way that suits them. Administrators can view, correct and delete the saved data, manage learning resources and export a summary. The four related SQLite tables keep the main features working without internet, and only the book search and online links need a connection.
+EduNest supports SDG 4 (Targets 4.3 and 4.4) by putting three study tasks in one Android app: checking GPA and CGPA, planning weekly study hours, and finding free books. Students enter their results, get an eligibility status and advice, and can export a PDF report. Dark mode, larger text, background patterns and saved details let each student set up the app in a way that suits them. Administrators can view, correct and delete the saved data, manage learning resources and export a summary. The four related SQLite tables keep the main features working without internet, and only the book search and online links need a connection.
 
 ### 7.2 Limitations
 * Data is stored on one device, so a student and an administrator must use the same phone.

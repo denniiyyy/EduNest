@@ -13,7 +13,7 @@ Tick an item only when it is really done.
 
 Demo admin login: `admin` / `admin123`
 
-Take these in Light mode with Normal text, unless the item says dark mode.
+Take these in Light mode with Normal text and the Geometry background, unless the item says something else.
 
 ### 1.1 Normal screens
 
@@ -31,6 +31,10 @@ Take these in Light mode with Normal text, unless the item says dark mode.
 - [ ] Student PDF report preview
 - [ ] "My Saved Semesters & CGPA" dialog with results
 - [ ] Settings page: **Appearance**, **Text size** and **My details**
+- [ ] Settings page: **Background** choices with their previews
+- [ ] One student page with the **Geometry** background
+- [ ] One student page with the **Circles and Stripes** background
+- [ ] One student page with the **Circuit** background
 - [ ] Settings page scrolled down to **About EduNest**
 - [ ] Admin login page
 - [ ] Admin dashboard, **Student Records** tab with **View subjects** open
@@ -79,14 +83,14 @@ These disappear after about 4 seconds, so take the screenshot quickly.
 
 ## 2. Demo video script (3 minutes maximum)
 
-**Before recording:** connect to the internet, save one semester for a sample student, log out of admin, choose Light in Settings, clear **My details**, and use sample names only.
+**Before recording:** connect to the internet, save one semester for a sample student, log out of admin, choose Light and the Geometry background in Settings, clear **My details**, and use sample names only.
 
 | Time | Part | Show on screen | Say |
 | :--- | :--- | :--- | :--- |
 | 0:00 – 0:20 | Problem and SDG 4 | Info page | "Many students find it hard to track their GPA, plan study time and afford textbooks. EduNest supports SDG 4, Quality Education, by helping with all three in one app." |
 | 0:20 – 1:00 | User flow | Tap **Start GPA & Study Calculator**. Save once with a blank name to show the error, then fill in the form and save. Show the result. | "The app checks the input, calculates GPA, weekly study hours and scholarship eligibility, and saves the result in SQLite." |
 | 1:00 – 1:15 | Saved semesters | Open **View My Saved Semesters & CGPA** and check the Student ID | "Students can look up past semesters. The CGPA counts each semester once." |
-| 1:15 – 1:35 | Settings and dark mode | On Info, tap the logo, then **Settings**. Choose **Dark**, go back to Info, then return to Settings and choose **Light**. | "Settings has dark mode for studying at night, larger text, and saved details that fill in the calculator." |
+| 1:15 – 1:35 | Settings and dark mode | On Info, tap the logo, then **Settings**. Choose **Dark** and the **Circuit** background, go back to Info, then return to Settings and choose **Light**. | "Settings has dark mode for studying at night, larger text, background patterns, and saved details that fill in the calculator." |
 | 1:35 – 2:15 | Admin CRUD | Tap the logo, then **Admin Login**. Open **View subjects**, edit a GPA, add a resource, delete a record, then tap **Back to main page** to show the new resource. | "The admin area is separate and protected by a hashed password. Admins can view, update and delete records, and add resources that appear on the Info page." |
 | 2:15 – 2:50 | Advanced features | Books search and **Details**. Student PDF. Admin **Import API Book** and summary PDF. | "Advanced features are live book search from the Open Library API, importing books into SQLite, and PDF export for students and admins." |
 | 2:50 – 3:00 | Closing | Info page | "EduNest makes study planning and free books easier to reach. Thank you." |
