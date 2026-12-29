@@ -5,6 +5,7 @@ import '../models/learning_resource_model.dart';
 import '../theme/app_colors.dart';
 import '../widgets/edunest_logo.dart';
 import '../widgets/gradient_bar.dart';
+import '../widgets/pattern_background.dart';
 
 class InfoScreen extends StatefulWidget {
   // Goes up by one on every tab change and every return from the admin area
@@ -191,207 +192,209 @@ class _InfoScreenState extends State<InfoScreen> {
           ),
         ],
       ),
-      body: Column(
-        children: [
-          // Slides down from under the AppBar when the logo is tapped
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 200),
-            transitionBuilder: (child, animation) => SizeTransition(
-              sizeFactor: animation,
-              alignment: Alignment.bottomCenter,
-              child: child,
+      body: PatternBackground(
+        child: Column(
+          children: [
+            // Slides down from under the AppBar when the logo is tapped
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              transitionBuilder: (child, animation) => SizeTransition(
+                sizeFactor: animation,
+                alignment: Alignment.bottomCenter,
+                child: child,
+              ),
+              child: _isTopBarOpen ? _buildTopBar() : const SizedBox.shrink(),
             ),
-            child: _isTopBarOpen ? _buildTopBar() : const SizedBox.shrink(),
-          ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: _loadResources,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  // SDG 4 Info Box
-                  GradientBar(
-                    radius: 1.2,
-                    border: Border.all(color: AppColors.of(context).border, width: 1.5),
-                    borderRadius: BorderRadius.circular(6),
-                    child: Padding(
-                      padding: const EdgeInsets.all(15.5), // 14 plus the border
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.school, color: AppColors.of(context).onFilled),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'SDG 4: Quality Education',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.of(context).onFilled,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'EduNest is a platform that helps students with their studies. It allows students to check their GPA, record their weekly study hours, see if they are eligible for scholarships, and find free textbooks. The main goal is to make education easier and more accessible for everyone.',
-                            style: TextStyle(
-                              fontSize: 13.5,
-                              height: 1.4,
-                              color: AppColors.of(context).onFilled,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-
-                  // Quick-Start Calculator Button
-                  SizedBox(
-                    width: double.infinity,
-                    height: 46,
-                    child: ElevatedButton.icon(
-                      onPressed: widget.onStartCalculator,
-                      icon: const Icon(Icons.calculate_outlined),
-                      label: const Text(
-                        'Start GPA & Study Calculator',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.of(context).primary,
-                        foregroundColor: AppColors.of(context).onFilled,
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(6),
-                          side: BorderSide(color: AppColors.of(context).border, width: 1.5),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-
-                  // Section Title
-                  Text(
-                    'Saved Learning Resources (Offline SQLite)',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.of(context).text,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-
-                  if (_isLoading)
-                    const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: CircularProgressIndicator()),
-                    )
-                  else if (_resources.isEmpty)
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.of(context).card,
-                        border: Border.all(color: AppColors.of(context).borderLight),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: const Text(
-                        'No learning resources available yet. Admins can add resources in the Admin Portal.',
-                        textAlign: TextAlign.center,
-                      ),
-                    )
-                  else
-                    ..._resources.map(
-                      (item) => Container(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.of(context).card,
-                          border: Border.all(color: AppColors.of(context).border, width: 1.2),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _loadResources,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    // SDG 4 Info Box
+                    GradientBar(
+                      radius: 1.2,
+                      border: Border.all(color: AppColors.of(context).border, width: 1.5),
+                      borderRadius: BorderRadius.circular(6),
+                      child: Padding(
+                        padding: const EdgeInsets.all(15.5), // 14 plus the border
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
+                                Icon(Icons.school, color: AppColors.of(context).onFilled),
+                                const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    item.title,
-                                    style: const TextStyle(
-                                      fontSize: 14.5,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 7,
-                                    vertical: 2,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.of(context).adminTint,
-                                    border: Border.all(color: AppColors.of(context).adminText),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    item.category,
+                                    'SDG 4: Quality Education',
                                     style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.of(context).adminText,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.of(context).onFilled,
                                     ),
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: 8),
                             Text(
-                              'By ${item.author}',
+                              'EduNest is a platform that helps students with their studies. It allows students to check their GPA, record their weekly study hours, see if they are eligible for scholarships, and find free textbooks. The main goal is to make education easier and more accessible for everyone.',
                               style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.of(context).secondaryText,
-                                fontWeight: FontWeight.w500,
+                                fontSize: 13.5,
+                                height: 1.4,
+                                color: AppColors.of(context).onFilled,
                               ),
                             ),
-                            const SizedBox(height: 6),
-                            Text(
-                              item.description,
-                              style: const TextStyle(fontSize: 13),
-                            ),
-                            if (item.resourceUrl.trim().isNotEmpty ||
-                              item.category == 'API Import') ...[
-                              const SizedBox(height: 8),
-                              Align(
-                                alignment: Alignment.centerRight,
-                                child: OutlinedButton.icon(
-                                  onPressed: () => _openResourceLink(item),
-                                  icon: const Icon(Icons.open_in_new, size: 15),
-                                  label: const Text(
-                                    'Read / Open Link',
-                                    style: TextStyle(fontSize: 12),
-                                  ),
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: AppColors.of(context).adminText,
-                                    side: BorderSide(color: AppColors.of(context).adminText),
-                                    visualDensity: VisualDensity.compact,
-                                  ),
-                                ),
-                              ),
-                            ],
                           ],
                         ),
                       ),
                     ),
-                ],
+                    const SizedBox(height: 14),
+
+                    // Quick-Start Calculator Button
+                    SizedBox(
+                      width: double.infinity,
+                      height: 46,
+                      child: ElevatedButton.icon(
+                        onPressed: widget.onStartCalculator,
+                        icon: const Icon(Icons.calculate_outlined),
+                        label: const Text(
+                          'Start GPA & Study Calculator',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.of(context).primary,
+                          foregroundColor: AppColors.of(context).onFilled,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(6),
+                            side: BorderSide(color: AppColors.of(context).border, width: 1.5),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+
+                    // Section Title
+                    Text(
+                      'Saved Learning Resources (Offline SQLite)',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.of(context).text,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+
+                    if (_isLoading)
+                      const Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Center(child: CircularProgressIndicator()),
+                      )
+                    else if (_resources.isEmpty)
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.of(context).card,
+                          border: Border.all(color: AppColors.of(context).borderLight),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text(
+                          'No learning resources available yet. Admins can add resources in the Admin Portal.',
+                          textAlign: TextAlign.center,
+                        ),
+                      )
+                    else
+                      ..._resources.map(
+                        (item) => Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.of(context).card,
+                            border: Border.all(color: AppColors.of(context).border, width: 1.2),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      item.title,
+                                      style: const TextStyle(
+                                        fontSize: 14.5,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 7,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.of(context).adminTint,
+                                      border: Border.all(color: AppColors.of(context).adminText),
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    child: Text(
+                                      item.category,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.of(context).adminText,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'By ${item.author}',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.of(context).secondaryText,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                item.description,
+                                style: const TextStyle(fontSize: 13),
+                              ),
+                              if (item.resourceUrl.trim().isNotEmpty ||
+                                item.category == 'API Import') ...[
+                                const SizedBox(height: 8),
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: OutlinedButton.icon(
+                                    onPressed: () => _openResourceLink(item),
+                                    icon: const Icon(Icons.open_in_new, size: 15),
+                                    label: const Text(
+                                      'Read / Open Link',
+                                      style: TextStyle(fontSize: 12),
+                                    ),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: AppColors.of(context).adminText,
+                                      side: BorderSide(color: AppColors.of(context).adminText),
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../services/book_api_service.dart';
 import '../theme/app_colors.dart';
 import '../widgets/gradient_bar.dart';
+import '../widgets/pattern_background.dart';
 
 class BooksApiScreen extends StatefulWidget {
   const BooksApiScreen({super.key});
@@ -286,268 +287,271 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
         foregroundColor: AppColors.of(context).onFilled,
         elevation: 0,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Search Row
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _searchController,
-                    textInputAction: TextInputAction.search,
-                    onSubmitted: _performSearch,
-                    decoration: InputDecoration(
-                      hintText: 'Search subject (e.g. Networking, Math)',
-                      isDense: true,
-                      filled: true,
-                      fillColor: AppColors.of(context).card,
-                      border: const OutlineInputBorder(),
-                      enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: AppColors.of(context).border),
+      body: PatternBackground(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Search Row
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: _performSearch,
+                      decoration: InputDecoration(
+                        hintText: 'Search subject (e.g. Networking, Math)',
+                        isDense: true,
+                        filled: true,
+                        fillColor: AppColors.of(context).card,
+                        border: const OutlineInputBorder(),
+                        enabledBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: AppColors.of(context).border),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                SizedBox(
-                  height: 44,
-                  child: ElevatedButton(
-                    onPressed: _isLoading
-                        ? null
-                        : () => _performSearch(_searchController.text),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.of(context).admin,
-                      foregroundColor: AppColors.of(context).onFilled,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(5),
-                        side: BorderSide(color: AppColors.of(context).border, width: 1.3),
+                  const SizedBox(width: 8),
+                  SizedBox(
+                    height: 44,
+                    child: ElevatedButton(
+                      onPressed: _isLoading
+                          ? null
+                          : () => _performSearch(_searchController.text),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.of(context).admin,
+                        disabledBackgroundColor: AppColors.of(context).disabledButton,
+                        foregroundColor: AppColors.of(context).onFilled,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(5),
+                          side: BorderSide(color: AppColors.of(context).border, width: 1.3),
+                        ),
                       ),
+                      child: const Text('Search'),
                     ),
-                    child: const Text('Search'),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 10),
+                ],
+              ),
+              const SizedBox(height: 10),
 
-            // Quick Topic Tags
-            Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: _quickTopics.map((topic) {
-                return InkWell(
-                  onTap: () {
-                    _searchController.text = topic;
-                    _performSearch(topic);
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: AppColors.of(context).adminTint,
-                      border: Border.all(color: AppColors.of(context).adminText),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                    child: Text(
-                      topic,
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.of(context).adminText,
+              // Quick Topic Tags
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: _quickTopics.map((topic) {
+                  return InkWell(
+                    onTap: () {
+                      _searchController.text = topic;
+                      _performSearch(topic);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: AppColors.of(context).adminTint,
+                        border: Border.all(color: AppColors.of(context).adminText),
+                        borderRadius: BorderRadius.circular(4),
                       ),
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
-
-            // Readable eBooks Filter Checkbox
-            Row(
-              children: [
-                Checkbox(
-                  value: _readableOnly,
-                  activeColor: AppColors.of(context).accent,
-                  visualDensity: VisualDensity.compact,
-                  onChanged: (val) {
-                    setState(() => _readableOnly = val ?? true);
-                    _performSearch(_searchController.text);
-                  },
-                ),
-                const Expanded(
-                  child: Text(
-                    'Show readable online eBooks only',
-                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
-                  ),
-                ),
-              ],
-            ),
-
-            // Error Box
-            if (_errorMessage != null)
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                margin: const EdgeInsets.only(bottom: 10),
-                decoration: BoxDecoration(
-                  color: AppColors.of(context).errorTint,
-                  border: Border.all(color: AppColors.of(context).errorText, width: 1.2),
-                  borderRadius: BorderRadius.circular(5),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.error_outline, color: AppColors.of(context).errorText, size: 20),
-                    const SizedBox(width: 8),
-                    Expanded(
                       child: Text(
-                        _errorMessage!,
-                        style: TextStyle(color: AppColors.of(context).errorText, fontSize: 13),
+                        topic,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.of(context).adminText,
+                        ),
                       ),
                     ),
-                  ],
-                ),
+                  );
+                }).toList(),
               ),
 
-            // Loading / Results
-            Expanded(
-              child: _isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : !_hasSearched
-                      ? const Center(
-                          child: Text('Search a topic above to load free books.'),
-                        )
-                      : ListView.builder(
-                          itemCount: _books.length,
-                          itemBuilder: (context, index) {
-                            final book = _books[index];
-                            return InkWell(
-                              onTap: () => _showBookDetailsDialog(book),
-                              child: Container(
-                                margin: const EdgeInsets.only(bottom: 10),
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: AppColors.of(context).card,
-                                  border: Border.all(
-                                    color: AppColors.of(context).border,
-                                    width: 1.2,
+              // Readable eBooks Filter Checkbox
+              Row(
+                children: [
+                  Checkbox(
+                    value: _readableOnly,
+                    activeColor: AppColors.of(context).accent,
+                    visualDensity: VisualDensity.compact,
+                    onChanged: (val) {
+                      setState(() => _readableOnly = val ?? true);
+                      _performSearch(_searchController.text);
+                    },
+                  ),
+                  const Expanded(
+                    child: Text(
+                      'Show readable online eBooks only',
+                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                ],
+              ),
+
+              // Error Box
+              if (_errorMessage != null)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  margin: const EdgeInsets.only(bottom: 10),
+                  decoration: BoxDecoration(
+                    color: AppColors.of(context).errorTint,
+                    border: Border.all(color: AppColors.of(context).errorText, width: 1.2),
+                    borderRadius: BorderRadius.circular(5),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.error_outline, color: AppColors.of(context).errorText, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _errorMessage!,
+                          style: TextStyle(color: AppColors.of(context).errorText, fontSize: 13),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+              // Loading / Results
+              Expanded(
+                child: _isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : !_hasSearched
+                        ? const Center(
+                            child: Text('Search a topic above to load free books.'),
+                          )
+                        : ListView.builder(
+                            itemCount: _books.length,
+                            itemBuilder: (context, index) {
+                              final book = _books[index];
+                              return InkWell(
+                                onTap: () => _showBookDetailsDialog(book),
+                                child: Container(
+                                  margin: const EdgeInsets.only(bottom: 10),
+                                  padding: const EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.of(context).card,
+                                    border: Border.all(
+                                      color: AppColors.of(context).border,
+                                      width: 1.2,
+                                    ),
+                                    borderRadius: BorderRadius.circular(6),
                                   ),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Container(
-                                      width: 50,
-                                      height: 70,
-                                      decoration: BoxDecoration(
-                                        color: AppColors.of(context).adminText,
-                                        border: Border.all(color: AppColors.of(context).border),
-                                        borderRadius: BorderRadius.circular(3),
-                                      ),
-                                      clipBehavior: Clip.hardEdge,
-                                      child: book.coverUrl != null
-                                          ? Image.network(
-                                              book.coverUrl!,
-                                              fit: BoxFit.cover,
-                                              errorBuilder: (_, _, _) => Icon(
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        width: 50,
+                                        height: 70,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.of(context).adminText,
+                                          border: Border.all(color: AppColors.of(context).border),
+                                          borderRadius: BorderRadius.circular(3),
+                                        ),
+                                        clipBehavior: Clip.hardEdge,
+                                        child: book.coverUrl != null
+                                            ? Image.network(
+                                                book.coverUrl!,
+                                                fit: BoxFit.cover,
+                                                errorBuilder: (_, _, _) => Icon(
+                                                  Icons.menu_book,
+                                                  color: AppColors.of(context).onFilled,
+                                                ),
+                                              )
+                                            : Icon(
                                                 Icons.menu_book,
                                                 color: AppColors.of(context).onFilled,
                                               ),
-                                            )
-                                          : Icon(
-                                              Icons.menu_book,
-                                              color: AppColors.of(context).onFilled,
-                                            ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            book.title,
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 3),
-                                          Text(
-                                            'Author: ${book.author}',
-                                            style: TextStyle(
-                                              fontSize: 12.5,
-                                              color: AppColors.of(context).secondaryText,
-                                            ),
-                                          ),
-                                          if (book.firstPublishYear != null) ...[
-                                            const SizedBox(height: 2),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
                                             Text(
-                                              'First Published: ${book.firstPublishYear}',
+                                              book.title,
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              'Author: ${book.author}',
                                               style: TextStyle(
-                                                fontSize: 12,
+                                                fontSize: 12.5,
                                                 color: AppColors.of(context).secondaryText,
                                               ),
                                             ),
-                                          ],
-                                          const SizedBox(height: 8),
-                                          Row(
-                                            children: [
-                                              _buildAccessBadge(book),
-                                              const Spacer(),
-                                              OutlinedButton(
-                                                onPressed: () =>
-                                                    _showBookDetailsDialog(book),
-                                                style: OutlinedButton.styleFrom(
-                                                  foregroundColor:
-                                                      AppColors.of(context).text,
-                                                  side: BorderSide(
-                                                    color: AppColors.of(context).border,
-                                                  ),
-                                                  visualDensity: VisualDensity.compact,
-                                                  padding: const EdgeInsets.symmetric(
-                                                    horizontal: 10,
-                                                  ),
-                                                ),
-                                                child: const Text(
-                                                  'Details',
-                                                  style: TextStyle(fontSize: 12),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 6),
-                                              ElevatedButton(
-                                                onPressed: () =>
-                                                    _openBookReader(book.readUrl),
-                                                style: ElevatedButton.styleFrom(
-                                                  backgroundColor:
-                                                      AppColors.of(context).admin,
-                                                  foregroundColor: AppColors.of(context).onFilled,
-                                                  elevation: 0,
-                                                  visualDensity: VisualDensity.compact,
-                                                  padding: const EdgeInsets.symmetric(
-                                                    horizontal: 10,
-                                                  ),
-                                                ),
-                                                child: const Text(
-                                                  'Read',
-                                                  style: TextStyle(fontSize: 12),
+                                            if (book.firstPublishYear != null) ...[
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                'First Published: ${book.firstPublishYear}',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: AppColors.of(context).secondaryText,
                                                 ),
                                               ),
                                             ],
-                                          ),
-                                        ],
+                                            const SizedBox(height: 8),
+                                            Row(
+                                              children: [
+                                                _buildAccessBadge(book),
+                                                const Spacer(),
+                                                OutlinedButton(
+                                                  onPressed: () =>
+                                                      _showBookDetailsDialog(book),
+                                                  style: OutlinedButton.styleFrom(
+                                                    foregroundColor:
+                                                        AppColors.of(context).text,
+                                                    side: BorderSide(
+                                                      color: AppColors.of(context).border,
+                                                    ),
+                                                    visualDensity: VisualDensity.compact,
+                                                    padding: const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                    ),
+                                                  ),
+                                                  child: const Text(
+                                                    'Details',
+                                                    style: TextStyle(fontSize: 12),
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 6),
+                                                ElevatedButton(
+                                                  onPressed: () =>
+                                                      _openBookReader(book.readUrl),
+                                                  style: ElevatedButton.styleFrom(
+                                                    backgroundColor:
+                                                        AppColors.of(context).admin,
+                                                    foregroundColor: AppColors.of(context).onFilled,
+                                                    elevation: 0,
+                                                    visualDensity: VisualDensity.compact,
+                                                    padding: const EdgeInsets.symmetric(
+                                                      horizontal: 10,
+                                                    ),
+                                                  ),
+                                                  child: const Text(
+                                                    'Read',
+                                                    style: TextStyle(fontSize: 12),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            );
-                          },
-                        ),
-            ),
-          ],
+                              );
+                            },
+                          ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+// Patterns that can be shown behind the student pages
+enum BackgroundPattern { none, geometry, circlesAndStripes, circuit }
+
 // The student's choices from the Settings page, kept on this phone.
 // Screens that listen to this class update as soon as something changes.
 // Never put the admin password or login session here.
@@ -10,6 +13,7 @@ class AppSettings extends ChangeNotifier {
 
   ThemeMode themeMode = ThemeMode.light;
   bool largeText = false;
+  BackgroundPattern background = BackgroundPattern.geometry;
 
   // My details. An empty text means "not saved".
   String name = '';
@@ -24,6 +28,10 @@ class AppSettings extends ChangeNotifier {
       orElse: () => ThemeMode.light,
     );
     largeText = prefs.getBool('largeText') ?? false;
+    background = BackgroundPattern.values.firstWhere(
+      (pattern) => pattern.name == prefs.getString('background'),
+      orElse: () => BackgroundPattern.geometry,
+    );
     name = prefs.getString('name') ?? '';
     studentId = prefs.getString('studentId') ?? '';
     educationLevel = prefs.getString('educationLevel') ?? '';
@@ -42,6 +50,13 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('largeText', isLarge);
+  }
+
+  Future<void> setBackground(BackgroundPattern pattern) async {
+    background = pattern;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('background', pattern.name);
   }
 
   Future<void> saveDetails({

@@ -22,6 +22,7 @@ class AppColors {
   final Color card; // cards, dialogs and input fields
   final Color innerCard; // subject rows inside a card
   final Color mutedFill; // read-only field and plain badge
+  final Color disabledButton; // solid, so the pattern does not show through
   final Color text;
   final Color secondaryText;
   final Color border;
@@ -53,6 +54,7 @@ class AppColors {
     required this.card,
     required this.innerCard,
     required this.mutedFill,
+    required this.disabledButton,
     required this.text,
     required this.secondaryText,
     required this.border,
@@ -83,6 +85,7 @@ class AppColors {
     card: Color(0xFFFFFFFF),
     innerCard: Color(0xFFFAFAFA),
     mutedFill: Color(0xFFF4F4F4),
+    disabledButton: Color(0xFFDADBDB),
     text: Color(0xFF222222),
     secondaryText: Color(0xFF616161),
     border: Color(0xFF333333),
@@ -113,6 +116,7 @@ class AppColors {
     card: Color(0xFF1E1E1E),
     innerCard: Color(0xFF1E1E1E),
     mutedFill: Color(0xFF2A2A2A),
+    disabledButton: Color(0xFF2A2A2A),
     text: Color(0xFFE6E6E6),
     secondaryText: Color(0xFFB0B0B0),
     border: Color(0xFF5A5A5A),

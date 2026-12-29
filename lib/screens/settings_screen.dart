@@ -6,6 +6,7 @@ import '../utils/academic_rules.dart';
 import '../widgets/edunest_logo.dart';
 import '../widgets/gradient_bar.dart';
 import '../widgets/outlined_input.dart';
+import '../widgets/pattern_background.dart';
 
 // Full-screen page for everyone, opened from the top bar on the Info page
 class SettingsScreen extends StatefulWidget {
@@ -101,10 +102,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Widget _buildChoice<T>(T value, String label) {
+  Widget _buildChoice<T>(T value, String label, {Widget? preview}) {
     return RadioListTile<T>(
       value: value,
       title: Text(label, style: const TextStyle(fontSize: 14)),
+      secondary: preview,
       activeColor: AppColors.of(context).accent,
       contentPadding: EdgeInsets.zero,
       visualDensity: VisualDensity.compact,
@@ -136,6 +138,46 @@ class _SettingsScreenState extends State<SettingsScreen> {
           children: [
             _buildChoice(false, 'Normal'),
             _buildChoice(true, 'Large'),
+          ],
+        ),
+      ),
+    ]);
+  }
+
+  // Small box that shows what the pattern looks like
+  Widget _buildPreview(BackgroundPattern pattern) {
+    return Container(
+      width: 56,
+      height: 40,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(4)),
+      foregroundDecoration: BoxDecoration(
+        border: Border.all(color: AppColors.of(context).borderLight),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: CustomPaint(painter: PatternPainter.of(context, pattern)),
+    );
+  }
+
+  Widget _buildBackground() {
+    const labels = {
+      BackgroundPattern.none: 'None',
+      BackgroundPattern.geometry: 'Geometry',
+      BackgroundPattern.circlesAndStripes: 'Circles and Stripes',
+      BackgroundPattern.circuit: 'Circuit',
+    };
+    return _buildSection('Background', [
+      RadioGroup<BackgroundPattern>(
+        groupValue: _settings.background,
+        onChanged: (pattern) => _settings.setBackground(pattern!),
+        child: Column(
+          children: [
+            for (final pattern in BackgroundPattern.values)
+              _buildChoice(
+                pattern,
+                labels[pattern]!,
+                preview: _buildPreview(pattern),
+              ),
           ],
         ),
       ),
@@ -253,21 +295,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
         foregroundColor: AppColors.of(context).onFilled,
         elevation: 0,
       ),
-      body: Form(
-        key: _formKey,
-        child: ListenableBuilder(
-          listenable: _settings,
-          builder: (context, _) => SafeArea(
-            top: false,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                children: [
-                  _buildAppearance(),
-                  _buildTextSize(),
-                  _buildMyDetails(),
-                  _buildAbout(),
-                ],
+      body: PatternBackground(
+        child: Form(
+          key: _formKey,
+          child: ListenableBuilder(
+            listenable: _settings,
+            builder: (context, _) => SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    _buildAppearance(),
+                    _buildTextSize(),
+                    _buildBackground(),
+                    _buildMyDetails(),
+                    _buildAbout(),
+                  ],
+                ),
               ),
             ),
           ),

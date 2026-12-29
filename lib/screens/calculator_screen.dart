@@ -7,6 +7,7 @@ import '../theme/app_colors.dart';
 import '../utils/academic_rules.dart';
 import '../widgets/gradient_bar.dart';
 import '../widgets/outlined_input.dart';
+import '../widgets/pattern_background.dart';
 import '../widgets/safe_dialog.dart';
 import 'result_screen.dart';
 
@@ -559,271 +560,274 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           ),
         ],
       ),
-      body: Form(
-        key: _formKey,
-        // A ListView removes fields that are scrolled far away, and the form then
-        // skips checking them. A Column keeps every field so all are checked.
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Check Saved Semesters & CGPA Button
-              SizedBox(
-                width: double.infinity,
-                height: 42,
-                child: OutlinedButton.icon(
-                  onPressed: _showStudentHistoryDialog,
-                  icon: const Icon(Icons.history, size: 18),
-                  label: const Text(
-                    'View My Saved Semesters & CGPA',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.of(context).adminTint,
-                    foregroundColor: AppColors.of(context).adminText,
-                    side: BorderSide(color: AppColors.of(context).adminText, width: 1.3),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6),
+      body: PatternBackground(
+        child: Form(
+          key: _formKey,
+          // A ListView removes fields that are scrolled far away, and the form then
+          // skips checking them. A Column keeps every field so all are checked.
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Check Saved Semesters & CGPA Button
+                SizedBox(
+                  width: double.infinity,
+                  height: 42,
+                  child: OutlinedButton.icon(
+                    onPressed: _showStudentHistoryDialog,
+                    icon: const Icon(Icons.history, size: 18),
+                    label: const Text(
+                      'View My Saved Semesters & CGPA',
+                      style: TextStyle(fontWeight: FontWeight.w600),
                     ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // Section 1: Student Details Box
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.of(context).card,
-                  border: Border.all(color: AppColors.of(context).border, width: 1.2),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      '1. Student Details',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _nameController,
-                      decoration: outlinedInput(context, 'Full Name *', hint: 'e.g. Ali Bin Ahmad'),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Full name is required.';
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _studentIdController,
-                      keyboardType: TextInputType.number,
-                      decoration: outlinedInput(
-                        context,
-                        'Student ID *',
-                        hint: 'e.g. 52213124001',
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.of(context).adminTint,
+                      foregroundColor: AppColors.of(context).adminText,
+                      side: BorderSide(color: AppColors.of(context).adminText, width: 1.3),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
                       ),
-                      validator: (value) {
-                        final studentCode = value?.trim() ?? '';
-                        if (studentCode.isEmpty) {
-                          return 'Student ID is required.';
-                        }
-                        if (!isValidStudentId(studentCode)) {
-                          return 'Enter a valid numeric Student ID (6-12 digits).';
-                        }
-                        return null;
-                      },
                     ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      initialValue: _educationLevel,
-                      decoration: outlinedInput(context, 'Education Level'),
-                      items: educationLevels
-                          .map((lvl) => DropdownMenuItem(value: lvl, child: Text(lvl)))
-                          .toList(),
-                      onChanged: (value) {
-                        if (value != null) setState(() => _educationLevel = value);
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      initialValue: _semester,
-                      decoration: outlinedInput(context, 'Semester'),
-                      items: semesterNames
-                          .map((sem) => DropdownMenuItem(value: sem, child: Text(sem)))
-                          .toList(),
-                      onChanged: (value) {
-                        if (value != null) setState(() => _semester = value);
-                      },
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
+                const SizedBox(height: 14),
 
-              // Section 2: Subjects & Grades Box
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.of(context).card,
-                  border: Border.all(color: AppColors.of(context).border, width: 1.2),
-                  borderRadius: BorderRadius.circular(6),
+                // Section 1: Student Details Box
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.of(context).card,
+                    border: Border.all(color: AppColors.of(context).border, width: 1.2),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '1. Student Details',
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _nameController,
+                        decoration: outlinedInput(context, 'Full Name *', hint: 'e.g. Ali Bin Ahmad'),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Full name is required.';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _studentIdController,
+                        keyboardType: TextInputType.number,
+                        decoration: outlinedInput(
+                          context,
+                          'Student ID *',
+                          hint: 'e.g. 52213124001',
+                        ),
+                        validator: (value) {
+                          final studentCode = value?.trim() ?? '';
+                          if (studentCode.isEmpty) {
+                            return 'Student ID is required.';
+                          }
+                          if (!isValidStudentId(studentCode)) {
+                            return 'Enter a valid numeric Student ID (6-12 digits).';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        initialValue: _educationLevel,
+                        decoration: outlinedInput(context, 'Education Level'),
+                        items: educationLevels
+                            .map((lvl) => DropdownMenuItem(value: lvl, child: Text(lvl)))
+                            .toList(),
+                        onChanged: (value) {
+                          if (value != null) setState(() => _educationLevel = value);
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      DropdownButtonFormField<String>(
+                        initialValue: _semester,
+                        decoration: outlinedInput(context, 'Semester'),
+                        items: semesterNames
+                            .map((sem) => DropdownMenuItem(value: sem, child: Text(sem)))
+                            .toList(),
+                        onChanged: (value) {
+                          if (value != null) setState(() => _semester = value);
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          '2. Subjects & Grades',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                        ),
-                        Text(
-                          '${_subjects.length} subject(s)',
-                          style: TextStyle(fontSize: 12, color: AppColors.of(context).secondaryText),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    ...List.generate(_subjects.length, (index) {
-                      final row = _subjects[index];
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 10),
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: AppColors.of(context).innerCard,
-                          border: Border.all(color: AppColors.of(context).borderLight),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Column(
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: TextFormField(
-                                    controller: row.nameController,
-                                    decoration: outlinedInput(
-                                      context,
-                                      'Subject ${index + 1} *',
-                                      hint: 'e.g. Mobile Computing',
+                const SizedBox(height: 16),
+
+                // Section 2: Subjects & Grades Box
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppColors.of(context).card,
+                    border: Border.all(color: AppColors.of(context).border, width: 1.2),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            '2. Subjects & Grades',
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            '${_subjects.length} subject(s)',
+                            style: TextStyle(fontSize: 12, color: AppColors.of(context).secondaryText),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      ...List.generate(_subjects.length, (index) {
+                        final row = _subjects[index];
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: AppColors.of(context).innerCard,
+                            border: Border.all(color: AppColors.of(context).borderLight),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Column(
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: TextFormField(
+                                      controller: row.nameController,
+                                      decoration: outlinedInput(
+                                        context,
+                                        'Subject ${index + 1} *',
+                                        hint: 'e.g. Mobile Computing',
+                                      ),
+                                      validator: (value) {
+                                        if (value == null || value.trim().isEmpty) {
+                                          return 'Enter subject name';
+                                        }
+                                        return null;
+                                      },
                                     ),
-                                    validator: (value) {
-                                      if (value == null || value.trim().isEmpty) {
-                                        return 'Enter subject name';
-                                      }
-                                      return null;
-                                    },
                                   ),
-                                ),
-                                IconButton(
-                                  tooltip: 'Remove Subject',
-                                  icon: Icon(Icons.close, color: AppColors.of(context).errorText),
-                                  onPressed: () => _removeSubject(index),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: TextFormField(
-                                    controller: row.creditController,
-                                    keyboardType: TextInputType.number,
-                                    decoration: outlinedInput(context, 'Credits (1-6) *'),
-                                    validator: (value) {
-                                      final parsed = int.tryParse(value?.trim() ?? '');
-                                      if (parsed == null || parsed < 1 || parsed > 6) {
-                                        return 'Enter 1 to 6';
-                                      }
-                                      return null;
-                                    },
+                                  IconButton(
+                                    tooltip: 'Remove Subject',
+                                    icon: Icon(Icons.close, color: AppColors.of(context).errorText),
+                                    onPressed: () => _removeSubject(index),
                                   ),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: DropdownButtonFormField<String>(
-                                    isExpanded: true, // stops large text from overflowing
-                                    initialValue: row.grade,
-                                    decoration: outlinedInput(context, 'Grade'),
-                                    items: _gradePoints.keys
-                                        .map(
-                                          (g) => DropdownMenuItem(
-                                            value: g,
-                                            child: Text(
-                                              '$g (${_gradePoints[g]!.toStringAsFixed(2)})',
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: TextFormField(
+                                      controller: row.creditController,
+                                      keyboardType: TextInputType.number,
+                                      decoration: outlinedInput(context, 'Credits (1-6) *'),
+                                      validator: (value) {
+                                        final parsed = int.tryParse(value?.trim() ?? '');
+                                        if (parsed == null || parsed < 1 || parsed > 6) {
+                                          return 'Enter 1 to 6';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: DropdownButtonFormField<String>(
+                                      isExpanded: true, // stops large text from overflowing
+                                      initialValue: row.grade,
+                                      decoration: outlinedInput(context, 'Grade'),
+                                      items: _gradePoints.keys
+                                          .map(
+                                            (g) => DropdownMenuItem(
+                                              value: g,
+                                              child: Text(
+                                                '$g (${_gradePoints[g]!.toStringAsFixed(2)})',
+                                              ),
                                             ),
-                                          ),
-                                        )
-                                        .toList(),
-                                    onChanged: (value) {
-                                      if (value != null) {
-                                        setState(() => row.grade = value);
-                                      }
-                                    },
+                                          )
+                                          .toList(),
+                                      onChanged: (value) {
+                                        if (value != null) {
+                                          setState(() => row.grade = value);
+                                        }
+                                      },
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: _addSubject,
+                          icon: const Icon(Icons.add),
+                          label: const Text('Add Another Subject'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.of(context).text,
+                            side: BorderSide(color: AppColors.of(context).border, width: 1.3),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(5),
                             ),
-                          ],
-                        ),
-                      );
-                    }),
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: _addSubject,
-                        icon: const Icon(Icons.add),
-                        label: const Text('Add Another Subject'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.of(context).text,
-                          side: BorderSide(color: AppColors.of(context).border, width: 1.3),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(5),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 18),
+                const SizedBox(height: 18),
 
-              // Submit Button
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton.icon(
-                  onPressed: _isSaving ? null : _calculateAndSave,
-                  icon: _isSaving
-                      ? SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.of(context).onFilled,
-                          ),
-                        )
-                      : const Icon(Icons.check_circle_outline),
-                  label: Text(
-                    _isSaving ? 'Calculating & Saving...' : 'Calculate & Save Result',
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.of(context).primary,
-                    foregroundColor: AppColors.of(context).onFilled,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6),
-                      side: BorderSide(color: AppColors.of(context).border, width: 1.5),
+                // Submit Button
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton.icon(
+                    onPressed: _isSaving ? null : _calculateAndSave,
+                    icon: _isSaving
+                        ? SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.of(context).onFilled,
+                            ),
+                          )
+                        : const Icon(Icons.check_circle_outline),
+                    label: Text(
+                      _isSaving ? 'Calculating & Saving...' : 'Calculate & Save Result',
+                      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.of(context).primary,
+                      disabledBackgroundColor: AppColors.of(context).disabledButton,
+                      foregroundColor: AppColors.of(context).onFilled,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(6),
+                        side: BorderSide(color: AppColors.of(context).border, width: 1.5),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
