@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../database/database_helper.dart';
 import '../models/admin_session.dart';
+import '../theme/app_colors.dart';
 
 class AdminLoginScreen extends StatefulWidget {
   final AdminSession session;
@@ -90,7 +91,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Login successful! Welcome, ${admin.fullName}.'),
-            backgroundColor: const Color(0xFF1E5631),
+            backgroundColor: AppColors.of(context).success,
           ),
         );
         widget.onLoginSuccess();
@@ -110,8 +111,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
       appBar: AppBar(
         automaticallyImplyLeading: false, // the EduNest bar is the back button
         title: const Text('Admin Portal'),
-        backgroundColor: const Color(0xFF2C4A6E),
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).admin,
+        foregroundColor: AppColors.of(context).onFilled,
         elevation: 0,
       ),
       body: Center(
@@ -121,17 +122,17 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
             constraints: const BoxConstraints(maxWidth: 400),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: const Color(0xFF333333), width: 1.5),
+              color: AppColors.of(context).card,
+              border: Border.all(color: AppColors.of(context).border, width: 1.5),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(
+                Icon(
                   Icons.admin_panel_settings,
                   size: 46,
-                  color: Color(0xFF2C4A6E),
+                  color: AppColors.of(context).adminText,
                 ),
                 const SizedBox(height: 8),
                 const Text(
@@ -143,18 +144,18 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 Text(
                   'Manage student records and SDG 4 learning resources',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 12.5, color: Colors.grey.shade700),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.of(context).secondaryText),
                 ),
                 const SizedBox(height: 18),
                 TextField(
                   controller: _usernameController,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'Username',
                     hintText: 'Enter admin username',
-                    prefixIcon: Icon(Icons.person_outline),
-                    border: OutlineInputBorder(),
+                    prefixIcon: const Icon(Icons.person_outline),
+                    border: const OutlineInputBorder(),
                     enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Color(0xFF444444)),
+                      borderSide: BorderSide(color: AppColors.of(context).border),
                     ),
                   ),
                 ),
@@ -177,8 +178,8 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                       },
                     ),
                     border: const OutlineInputBorder(),
-                    enabledBorder: const OutlineInputBorder(
-                      borderSide: BorderSide(color: Color(0xFF444444)),
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: AppColors.of(context).border),
                     ),
                   ),
                 ),
@@ -190,23 +191,23 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                     padding: const EdgeInsets.all(10),
                     margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFDECEC),
-                      border: Border.all(color: const Color(0xFFA61C1C), width: 1.2),
+                      color: AppColors.of(context).errorTint,
+                      border: Border.all(color: AppColors.of(context).errorText, width: 1.2),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.error_outline,
-                          color: Color(0xFFA61C1C),
+                          color: AppColors.of(context).errorText,
                           size: 18,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             _errorMessage!,
-                            style: const TextStyle(
-                              color: Color(0xFF9B1C1C),
+                            style: TextStyle(
+                              color: AppColors.of(context).errorText,
                               fontSize: 12.5,
                             ),
                           ),
@@ -220,12 +221,12 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                   child: ElevatedButton(
                     onPressed: _isChecking ? null : _handleLogin,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2C4A6E),
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.of(context).admin,
+                      foregroundColor: AppColors.of(context).onFilled,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(6),
-                        side: const BorderSide(color: Color(0xFF222222), width: 1.4),
+                        side: BorderSide(color: AppColors.of(context).border, width: 1.4),
                       ),
                     ),
                     child: Text(
@@ -238,7 +239,7 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 Text(
                   'Protected with SHA-256 hashing & login attempt limit',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.of(context).secondaryText),
                 ),
               ],
             ),

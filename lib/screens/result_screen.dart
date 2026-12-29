@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/academic_record_model.dart';
 import '../services/pdf_service.dart';
+import '../theme/app_colors.dart';
 
 class ResultScreen extends StatelessWidget {
   final String studentName;
@@ -30,18 +31,18 @@ class ResultScreen extends StatelessWidget {
     }
   }
 
-  Color _statusBackground(double gpa) {
-    if (gpa >= 3.50) return const Color(0xFFEDF7F0);
-    if (gpa >= 3.00) return const Color(0xFFEEF4FA);
-    if (gpa >= 2.50) return const Color(0xFFFFF8E6);
-    return const Color(0xFFFDECEC);
+  Color _statusBackground(AppColors colors, double gpa) {
+    if (gpa >= 3.50) return colors.successTint;
+    if (gpa >= 3.00) return colors.adminTint;
+    if (gpa >= 2.50) return colors.warningTint;
+    return colors.errorTint;
   }
 
-  Color _statusTextColor(double gpa) {
-    if (gpa >= 3.50) return const Color(0xFF1E5631);
-    if (gpa >= 3.00) return const Color(0xFF1E3A5F);
-    if (gpa >= 2.50) return const Color(0xFF7A5200);
-    return const Color(0xFFA61C1C);
+  Color _statusTextColor(AppColors colors, double gpa) {
+    if (gpa >= 3.50) return colors.successText;
+    if (gpa >= 3.00) return colors.adminText;
+    if (gpa >= 2.50) return colors.warningText;
+    return colors.errorText;
   }
 
   Future<void> _exportPdf(BuildContext context) async {
@@ -58,7 +59,7 @@ class ResultScreen extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Failed to generate PDF: $e'),
-          backgroundColor: const Color(0xFFA61C1C),
+          backgroundColor: AppColors.of(context).error,
         ),
       );
     }
@@ -66,8 +67,8 @@ class ResultScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final statusBg = _statusBackground(record.calculatedGpa);
-    final statusText = _statusTextColor(record.calculatedGpa);
+    final statusBg = _statusBackground(AppColors.of(context), record.calculatedGpa);
+    final statusText = _statusTextColor(AppColors.of(context), record.calculatedGpa);
     final subjectLines = record.subjectsSummary
         .split('\n')
         .where((line) => line.trim().isNotEmpty)
@@ -76,8 +77,8 @@ class ResultScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Academic Result'),
-        backgroundColor: const Color(0xFFB8333A),
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).primary,
+        foregroundColor: AppColors.of(context).onFilled,
         elevation: 0,
       ),
       body: ListView(
@@ -88,7 +89,7 @@ class ResultScreen extends StatelessWidget {
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: statusBg,
-              border: Border.all(color: const Color(0xFF333333), width: 1.5),
+              border: Border.all(color: AppColors.of(context).border, width: 1.5),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Column(
@@ -103,7 +104,7 @@ class ResultScreen extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     'Student ID: ${record.studentCode}',
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade800),
+                    style: TextStyle(fontSize: 12, color: AppColors.of(context).secondaryText),
                   ),
                 ],
                 const SizedBox(height: 8),
@@ -134,7 +135,7 @@ class ResultScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.of(context).card,
                     border: Border.all(color: statusText, width: 1.2),
                     borderRadius: BorderRadius.circular(4),
                   ),
@@ -160,8 +161,8 @@ class ResultScreen extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEEF4FA),
-                    border: Border.all(color: const Color(0xFF333333), width: 1.2),
+                    color: AppColors.of(context).adminTint,
+                    border: Border.all(color: AppColors.of(context).border, width: 1.2),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Column(
@@ -173,15 +174,15 @@ class ResultScreen extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         '${record.totalCredits} Credits',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E3A5F),
+                          color: AppColors.of(context).adminText,
                         ),
                       ),
                       Text(
                         '(${record.totalSubjects} subjects)',
-                        style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
+                        style: TextStyle(fontSize: 11.5, color: AppColors.of(context).secondaryText),
                       ),
                     ],
                   ),
@@ -192,8 +193,8 @@ class ResultScreen extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEEF4FA),
-                    border: Border.all(color: const Color(0xFF333333), width: 1.2),
+                    color: AppColors.of(context).adminTint,
+                    border: Border.all(color: AppColors.of(context).border, width: 1.2),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Column(
@@ -205,15 +206,15 @@ class ResultScreen extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         '${record.recommendedHours} hrs / wk',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E3A5F),
+                          color: AppColors.of(context).adminText,
                         ),
                       ),
                       Text(
                         'Recommended target',
-                        style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
+                        style: TextStyle(fontSize: 11.5, color: AppColors.of(context).secondaryText),
                       ),
                     ],
                   ),
@@ -228,8 +229,8 @@ class ResultScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: const Color(0xFF333333), width: 1.2),
+                color: AppColors.of(context).card,
+                border: Border.all(color: AppColors.of(context).border, width: 1.2),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Column(
@@ -245,10 +246,10 @@ class ResultScreen extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 5),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.check_box_outlined,
                             size: 16,
-                            color: Color(0xFF2C4A6E),
+                            color: AppColors.of(context).adminText,
                           ),
                           const SizedBox(width: 6),
                           Expanded(
@@ -271,8 +272,8 @@ class ResultScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: const Color(0xFF333333), width: 1.2),
+              color: AppColors.of(context).card,
+              border: Border.all(color: AppColors.of(context).border, width: 1.2),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Column(
@@ -290,7 +291,7 @@ class ResultScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   'Saved Record ID: #${record.recordId ?? '-'}  |  Date: ${record.createdAt}',
-                  style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.of(context).secondaryText),
                 ),
               ],
             ),
@@ -309,12 +310,12 @@ class ResultScreen extends StatelessWidget {
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2C4A6E),
-                foregroundColor: Colors.white,
+                backgroundColor: AppColors.of(context).admin,
+                foregroundColor: AppColors.of(context).onFilled,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(6),
-                  side: const BorderSide(color: Color(0xFF222222), width: 1.5),
+                  side: BorderSide(color: AppColors.of(context).border, width: 1.5),
                 ),
               ),
             ),
@@ -328,8 +329,8 @@ class ResultScreen extends StatelessWidget {
             child: OutlinedButton(
               onPressed: () => Navigator.pop(context),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF222222),
-                side: const BorderSide(color: Color(0xFF333333), width: 1.4),
+                foregroundColor: AppColors.of(context).text,
+                side: BorderSide(color: AppColors.of(context).border, width: 1.4),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(6),
                 ),

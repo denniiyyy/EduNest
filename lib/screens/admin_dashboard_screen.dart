@@ -5,6 +5,7 @@ import '../models/admin_model.dart';
 import '../models/learning_resource_model.dart';
 import '../services/book_api_service.dart';
 import '../services/pdf_service.dart';
+import '../theme/app_colors.dart';
 import '../utils/academic_rules.dart';
 import '../utils/link_rules.dart';
 import '../widgets/safe_dialog.dart';
@@ -75,18 +76,18 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   Future<void> _exportSummaryPdf() async {
     if (_records.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No student records available to export yet.'),
-          backgroundColor: Color(0xFFA61C1C),
+        SnackBar(
+          content: const Text('No student records available to export yet.'),
+          backgroundColor: AppColors.of(context).error,
         ),
       );
       return;
     }
     if (_filteredRecords.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('No records match your search, so there is nothing to export.'),
-          backgroundColor: Color(0xFFA61C1C),
+        SnackBar(
+          content: const Text('No records match your search, so there is nothing to export.'),
+          backgroundColor: AppColors.of(context).error,
         ),
       );
       return;
@@ -101,7 +102,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('PDF Export failed: $e'),
-          backgroundColor: const Color(0xFFA61C1C),
+          backgroundColor: AppColors.of(context).error,
         ),
       );
     }
@@ -144,9 +145,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
+                  Text(
                     'Name, Student ID and education level apply to all of this student\'s semesters.',
-                    style: TextStyle(fontSize: 12, color: Color(0xFF1E3A5F)),
+                    style: TextStyle(fontSize: 12, color: AppColors.of(ctx).adminText),
                   ),
                   const SizedBox(height: 12),
                   TextField(
@@ -226,12 +227,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   ),
                   const SizedBox(height: 10),
                   InputDecorator(
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: 'Eligibility Status (set from GPA)',
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                       isDense: true,
                       filled: true,
-                      fillColor: Color(0xFFF4F4F4),
+                      fillColor: AppColors.of(ctx).mutedFill,
                     ),
                     child: Text(
                       _parseGpa(gpaController.text) == null
@@ -244,7 +245,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     Text(
                       dialogError!,
                       style:
-                          const TextStyle(color: Color(0xFFA61C1C), fontSize: 12),
+                          TextStyle(color: AppColors.of(ctx).errorText, fontSize: 12),
                     ),
                   ],
                 ],
@@ -333,15 +334,15 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   await _loadAllData();
                   if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Student record updated successfully!'),
-                      backgroundColor: Color(0xFF1E5631),
+                    SnackBar(
+                      content: const Text('Student record updated successfully!'),
+                      backgroundColor: AppColors.of(context).success,
                     ),
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2C4A6E),
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.of(ctx).admin,
+                  foregroundColor: AppColors.of(ctx).onFilled,
                 ),
                 child: const Text('Save Changes'),
               ),
@@ -373,8 +374,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFA61C1C),
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.of(ctx).error,
+              foregroundColor: AppColors.of(ctx).onFilled,
             ),
             child: const Text('Delete'),
           ),
@@ -387,9 +388,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       await _loadAllData();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Student record deleted from database.'),
-          backgroundColor: Color(0xFF1E5631),
+        SnackBar(
+          content: const Text('Student record deleted from database.'),
+          backgroundColor: AppColors.of(context).success,
         ),
       );
     }
@@ -473,7 +474,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     Text(
                       dialogError!,
                       style:
-                          const TextStyle(color: Color(0xFFA61C1C), fontSize: 12),
+                          TextStyle(color: AppColors.of(ctx).errorText, fontSize: 12),
                     ),
                   ],
                 ],
@@ -542,13 +543,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             ? 'New resource added to database!'
                             : 'Resource updated successfully!',
                       ),
-                      backgroundColor: const Color(0xFF1E5631),
+                      backgroundColor: AppColors.of(context).success,
                     ),
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF2C4A6E),
-                  foregroundColor: Colors.white,
+                  backgroundColor: AppColors.of(ctx).admin,
+                  foregroundColor: AppColors.of(ctx).onFilled,
                 ),
                 child: Text(existing == null ? 'Add Resource' : 'Update'),
               ),
@@ -579,8 +580,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFA61C1C),
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.of(ctx).error,
+              foregroundColor: AppColors.of(ctx).onFilled,
             ),
             child: const Text('Delete'),
           ),
@@ -593,9 +594,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       await _loadAllData();
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Learning resource deleted.'),
-          backgroundColor: Color(0xFF1E5631),
+        SnackBar(
+          content: const Text('Learning resource deleted.'),
+          backgroundColor: AppColors.of(context).success,
         ),
       );
     }
@@ -613,7 +614,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         context: context,
         builder: (ctx) => StatefulBuilder(
           builder: (ctx, setDialogState) => AlertDialog(
-            backgroundColor: Colors.white,
+            backgroundColor: AppColors.of(ctx).card,
             title: const Text('Import Book from Open Library API'),
             content: SizedBox(
               width: 340,
@@ -626,7 +627,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: Colors.grey.shade700,
+                      color: AppColors.of(ctx).secondaryText,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -675,8 +676,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                 }
                               },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF2C4A6E),
-                          foregroundColor: Colors.white,
+                          backgroundColor: AppColors.of(ctx).admin,
+                          foregroundColor: AppColors.of(ctx).onFilled,
                         ),
                         child: const Text('Go'),
                       ),
@@ -687,7 +688,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     Text(
                       err!,
                       style:
-                          const TextStyle(color: Color(0xFFA61C1C), fontSize: 12),
+                          TextStyle(color: AppColors.of(ctx).errorText, fontSize: 12),
                     ),
                   Expanded(
                     child: searching
@@ -717,12 +718,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
                                       color: isAlreadyAdded
-                                          ? const Color(0xFFEDF7F0)
-                                          : Colors.white,
+                                          ? AppColors.of(ctx).successTint
+                                          : AppColors.of(ctx).card,
                                       border: Border.all(
                                         color: isAlreadyAdded
-                                            ? const Color(0xFF1E5631)
-                                            : Colors.grey.shade500,
+                                            ? AppColors.of(ctx).successText
+                                            : AppColors.of(ctx).borderLight,
                                       ),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
@@ -749,12 +750,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                                 ),
                                               ),
                                               if (isAlreadyAdded)
-                                                const Text(
+                                                Text(
                                                   'Already in Resources',
                                                   style: TextStyle(
                                                     fontSize: 10.5,
                                                     fontWeight: FontWeight.bold,
-                                                    color: Color(0xFF1E5631),
+                                                    color: AppColors.of(ctx).successText,
                                                   ),
                                                 ),
                                             ],
@@ -788,7 +789,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                             },
                                             style: TextButton.styleFrom(
                                               foregroundColor:
-                                                  const Color(0xFFA61C1C),
+                                                  AppColors.of(ctx).errorText,
                                             ),
                                             child: const Text('Remove'),
                                           )
@@ -823,7 +824,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                                     'Imported "${book.title}" into Resources!',
                                                   ),
                                                   backgroundColor:
-                                                      const Color(0xFF1E5631),
+                                                      AppColors.of(context).success,
                                                 ),
                                               );
                                             },
@@ -858,8 +859,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       appBar: AppBar(
         automaticallyImplyLeading: false, // the EduNest bar is the back button
         title: const Text('Admin Dashboard'),
-        backgroundColor: const Color(0xFF2C4A6E),
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).admin,
+        foregroundColor: AppColors.of(context).onFilled,
         elevation: 0,
         actions: [
           IconButton(
@@ -890,9 +891,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEEF4FA),
+                      color: AppColors.of(context).adminTint,
                       border: Border.all(
-                        color: const Color(0xFF333333),
+                        color: AppColors.of(context).border,
                         width: 1.2,
                       ),
                       borderRadius: BorderRadius.circular(6),
@@ -901,10 +902,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       children: [
                         Text(
                           '${_records.length}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1E3A5F),
+                            color: AppColors.of(context).adminText,
                           ),
                         ),
                         const Text(
@@ -923,9 +924,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFDF2F2),
+                      color: AppColors.of(context).primaryTint,
                       border: Border.all(
-                        color: const Color(0xFF333333),
+                        color: AppColors.of(context).border,
                         width: 1.2,
                       ),
                       borderRadius: BorderRadius.circular(6),
@@ -934,10 +935,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       children: [
                         Text(
                           '${_resources.length}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFFB8333A),
+                            color: AppColors.of(context).accent,
                           ),
                         ),
                         const Text(
@@ -963,16 +964,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     onPressed: () => setState(() => _activeTab = 0),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _activeTab == 0
-                          ? const Color(0xFF2C4A6E)
-                          : Colors.white,
+                          ? AppColors.of(context).admin
+                          : AppColors.of(context).card,
                       foregroundColor: _activeTab == 0
-                          ? Colors.white
-                          : const Color(0xFF222222),
+                          ? AppColors.of(context).onFilled
+                          : AppColors.of(context).text,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(5),
-                        side: const BorderSide(
-                          color: Color(0xFF222222),
+                        side: BorderSide(
+                          color: AppColors.of(context).border,
                           width: 1.3,
                         ),
                       ),
@@ -986,16 +987,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     onPressed: () => setState(() => _activeTab = 1),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _activeTab == 1
-                          ? const Color(0xFF2C4A6E)
-                          : Colors.white,
+                          ? AppColors.of(context).admin
+                          : AppColors.of(context).card,
                       foregroundColor: _activeTab == 1
-                          ? Colors.white
-                          : const Color(0xFF222222),
+                          ? AppColors.of(context).onFilled
+                          : AppColors.of(context).text,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(5),
-                        side: const BorderSide(
-                          color: Color(0xFF222222),
+                        side: BorderSide(
+                          color: AppColors.of(context).border,
                           width: 1.3,
                         ),
                       ),
@@ -1026,10 +1027,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       : null,
                   isDense: true,
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: AppColors.of(context).card,
                   border: const OutlineInputBorder(),
-                  enabledBorder: const OutlineInputBorder(
-                    borderSide: BorderSide(color: Color(0xFF444444)),
+                  enabledBorder: OutlineInputBorder(
+                    borderSide: BorderSide(color: AppColors.of(context).border),
                   ),
                 ),
               ),
@@ -1056,9 +1057,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       icon: const Icon(Icons.add, size: 18),
                       label: const Text('Add Manual'),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF222222),
-                        side: const BorderSide(
-                          color: Color(0xFF333333),
+                        foregroundColor: AppColors.of(context).text,
+                        side: BorderSide(
+                          color: AppColors.of(context).border,
                           width: 1.3,
                         ),
                         shape: RoundedRectangleBorder(
@@ -1074,13 +1075,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       icon: const Icon(Icons.cloud_download_outlined, size: 18),
                       label: const Text('Import API Book'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFB8333A),
-                        foregroundColor: Colors.white,
+                        backgroundColor: AppColors.of(context).primary,
+                        foregroundColor: AppColors.of(context).onFilled,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(5),
-                          side: const BorderSide(
-                            color: Color(0xFF222222),
+                          side: BorderSide(
+                            color: AppColors.of(context).border,
                             width: 1.3,
                           ),
                         ),
@@ -1126,8 +1127,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: const Color(0xFF333333), width: 1.2),
+              color: AppColors.of(context).card,
+              border: Border.all(color: AppColors.of(context).border, width: 1.2),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Column(
@@ -1151,9 +1152,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: r.calculatedGpa >= 3.50
-                            ? const Color(0xFFEDF7F0)
-                            : const Color(0xFFEEF4FA),
-                        border: Border.all(color: const Color(0xFF333333)),
+                            ? AppColors.of(context).successTint
+                            : AppColors.of(context).adminTint,
+                        border: Border.all(color: AppColors.of(context).border),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
@@ -1172,7 +1173,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     'ID: ${r.studentCode}  •  ${r.educationLevel ?? 'Degree'}',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey.shade800,
+                      color: AppColors.of(context).secondaryText,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -1184,7 +1185,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ),
                 Text(
                   '${r.semester}  |  Subjects: ${r.totalSubjects}  |  Credits: ${r.totalCredits}  |  ${r.createdAt}',
-                  style: TextStyle(fontSize: 11.5, color: Colors.grey.shade700),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.of(context).secondaryText),
                 ),
                 _buildSubjectsSection(r),
                 const SizedBox(height: 8),
@@ -1196,8 +1197,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         icon: const Icon(Icons.edit, size: 16),
                         label: const Text('Edit'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF222222),
-                          side: const BorderSide(color: Color(0xFF333333)),
+                          foregroundColor: AppColors.of(context).text,
+                          side: BorderSide(color: AppColors.of(context).border),
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
@@ -1209,8 +1210,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         icon: const Icon(Icons.delete_outline, size: 16),
                         label: const Text('Delete'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFFA61C1C),
-                          side: const BorderSide(color: Color(0xFFA61C1C)),
+                          foregroundColor: AppColors.of(context).errorText,
+                          side: BorderSide(color: AppColors.of(context).errorText),
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
@@ -1233,16 +1234,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         .toList();
 
     return Material(
-      color: Colors.transparent,
+      type: MaterialType.transparency,
       child: ExpansionTile(
         // The key remembers which cards are open while scrolling
         key: PageStorageKey('subjects-${record.recordId}'),
-        title: const Text(
+        title: Text(
           'View subjects',
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF2C4A6E),
+            color: AppColors.of(context).adminText,
           ),
         ),
         dense: true,
@@ -1286,8 +1287,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: const Color(0xFF333333), width: 1.2),
+              color: AppColors.of(context).card,
+              border: Border.all(color: AppColors.of(context).border, width: 1.2),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Column(
@@ -1303,7 +1304,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 const SizedBox(height: 2),
                 Text(
                   '${item.author}  •  [${item.category}]',
-                  style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                  style: TextStyle(fontSize: 12, color: AppColors.of(context).secondaryText),
                 ),
                 const SizedBox(height: 4),
                 Text(item.description, style: const TextStyle(fontSize: 12.5)),
@@ -1313,9 +1314,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     'Link: ${item.resourceUrl}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
-                      color: Color(0xFF2C4A6E),
+                      color: AppColors.of(context).adminText,
                     ),
                   ),
                 ],
@@ -1328,8 +1329,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         icon: const Icon(Icons.edit, size: 16),
                         label: const Text('Edit'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF222222),
-                          side: const BorderSide(color: Color(0xFF333333)),
+                          foregroundColor: AppColors.of(context).text,
+                          side: BorderSide(color: AppColors.of(context).border),
                           visualDensity: VisualDensity.compact,
                         ),
                       ),
@@ -1341,8 +1342,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         icon: const Icon(Icons.delete_outline, size: 16),
                         label: const Text('Delete'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFFA61C1C),
-                          side: const BorderSide(color: Color(0xFFA61C1C)),
+                          foregroundColor: AppColors.of(context).errorText,
+                          side: BorderSide(color: AppColors.of(context).errorText),
                           visualDensity: VisualDensity.compact,
                         ),
                       ),

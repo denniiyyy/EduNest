@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/book_api_service.dart';
+import '../theme/app_colors.dart';
 
 class BooksApiScreen extends StatefulWidget {
   const BooksApiScreen({super.key});
@@ -87,9 +88,9 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
       );
       if (!launched && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not open browser to read this book.'),
-            backgroundColor: Color(0xFFA61C1C),
+          SnackBar(
+            content: const Text('Could not open browser to read this book.'),
+            backgroundColor: AppColors.of(context).error,
           ),
         );
       }
@@ -98,7 +99,7 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error opening book link: $e'),
-          backgroundColor: const Color(0xFFA61C1C),
+          backgroundColor: AppColors.of(context).error,
         ),
       );
     }
@@ -126,8 +127,8 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
                       width: 60,
                       height: 84,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF2C4A6E),
-                        border: Border.all(color: const Color(0xFF222222)),
+                        color: AppColors.of(ctx).adminText,
+                        border: Border.all(color: AppColors.of(ctx).border),
                         borderRadius: BorderRadius.circular(3),
                       ),
                       clipBehavior: Clip.hardEdge,
@@ -135,12 +136,12 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
                           ? Image.network(
                               book.coverUrl!,
                               fit: BoxFit.cover,
-                              errorBuilder: (_, _, _) => const Icon(
+                              errorBuilder: (_, _, _) => Icon(
                                 Icons.menu_book,
-                                color: Colors.white,
+                                color: AppColors.of(ctx).onFilled,
                               ),
                             )
-                          : const Icon(Icons.menu_book, color: Colors.white),
+                          : Icon(Icons.menu_book, color: AppColors.of(ctx).onFilled),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -160,7 +161,7 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
                               'Published: ${book.firstPublishYear}',
                               style: TextStyle(
                                 fontSize: 12.5,
-                                color: Colors.grey.shade700,
+                                color: AppColors.of(ctx).secondaryText,
                               ),
                             ),
                           ],
@@ -211,8 +212,8 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
               book.hasOnlineReader ? 'Read Book Online' : 'View on Open Library',
             ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFB8333A),
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.of(ctx).primary,
+              foregroundColor: AppColors.of(ctx).onFilled,
             ),
           ),
         ],
@@ -225,16 +226,16 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFFEDF7F0),
-          border: Border.all(color: const Color(0xFF1E5631)),
+          color: AppColors.of(context).successTint,
+          border: Border.all(color: AppColors.of(context).successText),
           borderRadius: BorderRadius.circular(3),
         ),
-        child: const Text(
+        child: Text(
           'Free to Read',
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1E5631),
+            color: AppColors.of(context).successText,
           ),
         ),
       );
@@ -242,16 +243,16 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         decoration: BoxDecoration(
-          color: const Color(0xFFEEF4FA),
-          border: Border.all(color: const Color(0xFF2C4A6E)),
+          color: AppColors.of(context).adminTint,
+          border: Border.all(color: AppColors.of(context).adminText),
           borderRadius: BorderRadius.circular(3),
         ),
-        child: const Text(
+        child: Text(
           'Borrow / Preview',
           style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1E3A5F),
+            color: AppColors.of(context).adminText,
           ),
         ),
       );
@@ -259,8 +260,8 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: const Color(0xFFF4F4F4),
-        border: Border.all(color: Colors.grey.shade600),
+        color: AppColors.of(context).mutedFill,
+        border: Border.all(color: AppColors.of(context).secondaryText),
         borderRadius: BorderRadius.circular(3),
       ),
       child: Text(
@@ -268,7 +269,7 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
         style: TextStyle(
           fontSize: 10.5,
           fontWeight: FontWeight.w600,
-          color: Colors.grey.shade800,
+          color: AppColors.of(context).secondaryText,
         ),
       ),
     );
@@ -279,8 +280,8 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Free Books (Open Library API)'),
-        backgroundColor: const Color(0xFFB8333A),
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).primary,
+        foregroundColor: AppColors.of(context).onFilled,
         elevation: 0,
       ),
       body: Padding(
@@ -296,14 +297,14 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
                     controller: _searchController,
                     textInputAction: TextInputAction.search,
                     onSubmitted: _performSearch,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       hintText: 'Search subject (e.g. Networking, Math)',
                       isDense: true,
                       filled: true,
-                      fillColor: Colors.white,
-                      border: OutlineInputBorder(),
+                      fillColor: AppColors.of(context).card,
+                      border: const OutlineInputBorder(),
                       enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xFF444444)),
+                        borderSide: BorderSide(color: AppColors.of(context).border),
                       ),
                     ),
                   ),
@@ -316,12 +317,12 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
                         ? null
                         : () => _performSearch(_searchController.text),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2C4A6E),
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.of(context).admin,
+                      foregroundColor: AppColors.of(context).onFilled,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(5),
-                        side: const BorderSide(color: Color(0xFF222222), width: 1.3),
+                        side: BorderSide(color: AppColors.of(context).border, width: 1.3),
                       ),
                     ),
                     child: const Text('Search'),
@@ -344,16 +345,16 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEEF4FA),
-                      border: Border.all(color: const Color(0xFF2C4A6E)),
+                      color: AppColors.of(context).adminTint,
+                      border: Border.all(color: AppColors.of(context).adminText),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
                       topic,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF1E3A5F),
+                        color: AppColors.of(context).adminText,
                       ),
                     ),
                   ),
@@ -366,7 +367,7 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
               children: [
                 Checkbox(
                   value: _readableOnly,
-                  activeColor: const Color(0xFFB8333A),
+                  activeColor: AppColors.of(context).accent,
                   visualDensity: VisualDensity.compact,
                   onChanged: (val) {
                     setState(() => _readableOnly = val ?? true);
@@ -389,19 +390,19 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
                 padding: const EdgeInsets.all(12),
                 margin: const EdgeInsets.only(bottom: 10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFDECEC),
-                  border: Border.all(color: const Color(0xFFA61C1C), width: 1.2),
+                  color: AppColors.of(context).errorTint,
+                  border: Border.all(color: AppColors.of(context).errorText, width: 1.2),
                   borderRadius: BorderRadius.circular(5),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.error_outline, color: Color(0xFFA61C1C), size: 20),
+                    Icon(Icons.error_outline, color: AppColors.of(context).errorText, size: 20),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _errorMessage!,
-                        style: const TextStyle(color: Color(0xFF9B1C1C), fontSize: 13),
+                        style: TextStyle(color: AppColors.of(context).errorText, fontSize: 13),
                       ),
                     ),
                   ],
@@ -426,9 +427,9 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
                                 margin: const EdgeInsets.only(bottom: 10),
                                 padding: const EdgeInsets.all(10),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: AppColors.of(context).card,
                                   border: Border.all(
-                                    color: const Color(0xFF333333),
+                                    color: AppColors.of(context).border,
                                     width: 1.2,
                                   ),
                                   borderRadius: BorderRadius.circular(6),
@@ -440,8 +441,8 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
                                       width: 50,
                                       height: 70,
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFF2C4A6E),
-                                        border: Border.all(color: const Color(0xFF222222)),
+                                        color: AppColors.of(context).adminText,
+                                        border: Border.all(color: AppColors.of(context).border),
                                         borderRadius: BorderRadius.circular(3),
                                       ),
                                       clipBehavior: Clip.hardEdge,
@@ -449,14 +450,14 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
                                           ? Image.network(
                                               book.coverUrl!,
                                               fit: BoxFit.cover,
-                                              errorBuilder: (_, _, _) => const Icon(
+                                              errorBuilder: (_, _, _) => Icon(
                                                 Icons.menu_book,
-                                                color: Colors.white,
+                                                color: AppColors.of(context).onFilled,
                                               ),
                                             )
-                                          : const Icon(
+                                          : Icon(
                                               Icons.menu_book,
-                                              color: Colors.white,
+                                              color: AppColors.of(context).onFilled,
                                             ),
                                     ),
                                     const SizedBox(width: 12),
@@ -476,7 +477,7 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
                                             'Author: ${book.author}',
                                             style: TextStyle(
                                               fontSize: 12.5,
-                                              color: Colors.grey.shade800,
+                                              color: AppColors.of(context).secondaryText,
                                             ),
                                           ),
                                           if (book.firstPublishYear != null) ...[
@@ -485,7 +486,7 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
                                               'First Published: ${book.firstPublishYear}',
                                               style: TextStyle(
                                                 fontSize: 12,
-                                                color: Colors.grey.shade600,
+                                                color: AppColors.of(context).secondaryText,
                                               ),
                                             ),
                                           ],
@@ -499,9 +500,9 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
                                                     _showBookDetailsDialog(book),
                                                 style: OutlinedButton.styleFrom(
                                                   foregroundColor:
-                                                      const Color(0xFF222222),
-                                                  side: const BorderSide(
-                                                    color: Color(0xFF333333),
+                                                      AppColors.of(context).text,
+                                                  side: BorderSide(
+                                                    color: AppColors.of(context).border,
                                                   ),
                                                   visualDensity: VisualDensity.compact,
                                                   padding: const EdgeInsets.symmetric(
@@ -519,8 +520,8 @@ class _BooksApiScreenState extends State<BooksApiScreen> {
                                                     _openBookReader(book.readUrl),
                                                 style: ElevatedButton.styleFrom(
                                                   backgroundColor:
-                                                      const Color(0xFF2C4A6E),
-                                                  foregroundColor: Colors.white,
+                                                      AppColors.of(context).admin,
+                                                  foregroundColor: AppColors.of(context).onFilled,
                                                   elevation: 0,
                                                   visualDensity: VisualDensity.compact,
                                                   padding: const EdgeInsets.symmetric(

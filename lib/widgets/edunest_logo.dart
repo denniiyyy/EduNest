@@ -39,7 +39,7 @@ class EduNestLogo extends StatelessWidget {
             child: Icon(
               Icons.school,
               size: size * 0.66,
-              color: const Color(0xFFB8333A),
+              color: const Color(0xFF2E7D32),
             ),
           ),
         ],

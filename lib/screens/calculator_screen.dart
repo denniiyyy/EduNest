@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../database/database_helper.dart';
 import '../models/academic_record_model.dart';
 import '../models/student_model.dart';
+import '../theme/app_colors.dart';
 import '../utils/academic_rules.dart';
 import '../widgets/safe_dialog.dart';
 import 'result_screen.dart';
@@ -76,9 +77,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   void _removeSubject(int index) {
     if (_subjects.length <= 1) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('At least 1 subject is required for calculation.'),
-          backgroundColor: Color(0xFFA61C1C),
+        SnackBar(
+          content: const Text('At least 1 subject is required for calculation.'),
+          backgroundColor: AppColors.of(context).error,
         ),
       );
       return;
@@ -145,8 +146,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFA61C1C),
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.of(ctx).error,
+              foregroundColor: AppColors.of(ctx).onFilled,
             ),
             child: const Text('Reset'),
           ),
@@ -170,8 +171,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFB8333A),
-              foregroundColor: Colors.white,
+              backgroundColor: AppColors.of(ctx).primary,
+              foregroundColor: AppColors.of(ctx).onFilled,
             ),
             child: const Text('Replace'),
           ),
@@ -184,9 +185,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   Future<void> _calculateAndSave() async {
     if (!_formKey.currentState!.validate()) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fix the highlighted errors before calculating.'),
-          backgroundColor: Color(0xFFA61C1C),
+        SnackBar(
+          content: const Text('Please fix the highlighted errors before calculating.'),
+          backgroundColor: AppColors.of(context).error,
         ),
       );
       return;
@@ -285,9 +286,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Calculation completed and saved to SQLite database!'),
-          backgroundColor: Color(0xFF1E5631),
+        SnackBar(
+          content: const Text('Calculation completed and saved to SQLite database!'),
+          backgroundColor: AppColors.of(context).success,
         ),
       );
 
@@ -308,7 +309,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error saving calculation: $e'),
-          backgroundColor: const Color(0xFFA61C1C),
+          backgroundColor: AppColors.of(context).error,
         ),
       );
     } finally {
@@ -336,7 +337,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             );
 
             return AlertDialog(
-              backgroundColor: Colors.white,
+              backgroundColor: AppColors.of(ctx).card,
               title: const Text('My Saved Semesters & CGPA'),
               content: SizedBox(
                 width: 340,
@@ -383,8 +384,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                             });
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2C4A6E),
-                            foregroundColor: Colors.white,
+                            backgroundColor: AppColors.of(ctx).admin,
+                            foregroundColor: AppColors.of(ctx).onFilled,
                           ),
                           child: const Text('Check'),
                         ),
@@ -394,8 +395,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     if (errorText != null)
                       Text(
                         errorText!,
-                        style: const TextStyle(
-                          color: Color(0xFFA61C1C),
+                        style: TextStyle(
+                          color: AppColors.of(ctx).errorText,
                           fontSize: 12.5,
                         ),
                       ),
@@ -405,16 +406,16 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                         padding: const EdgeInsets.all(10),
                         margin: const EdgeInsets.only(bottom: 10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEDF7F0),
-                          border: Border.all(color: const Color(0xFF1E5631)),
+                          color: AppColors.of(ctx).successTint,
+                          border: Border.all(color: AppColors.of(ctx).successText),
                           borderRadius: BorderRadius.circular(5),
                         ),
                         child: Text(
                           'Overall CGPA: ${cgpa.toStringAsFixed(2)} / 4.00\n(${foundRecords.length} record(s) • $totalCr total credits)',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1E5631),
+                            color: AppColors.of(ctx).successText,
                           ),
                         ),
                       ),
@@ -454,9 +455,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                                     margin: const EdgeInsets.only(bottom: 8),
                                     padding: const EdgeInsets.all(10),
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
+                                      color: AppColors.of(ctx).card,
                                       border: Border.all(
-                                        color: const Color(0xFF333333),
+                                        color: AppColors.of(ctx).border,
                                       ),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
@@ -478,7 +479,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                                                 '${r.totalSubjects} subjects • ${r.totalCredits} credits • ${r.createdAt}',
                                                 style: TextStyle(
                                                   fontSize: 11.5,
-                                                  color: Colors.grey.shade700,
+                                                  color: AppColors.of(ctx).secondaryText,
                                                 ),
                                               ),
                                             ],
@@ -519,13 +520,13 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       hintText: hint,
       isDense: true,
       filled: true,
-      fillColor: Colors.white,
+      fillColor: AppColors.of(context).card,
       border: const OutlineInputBorder(),
-      enabledBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: Color(0xFF444444)),
+      enabledBorder: OutlineInputBorder(
+        borderSide: BorderSide(color: AppColors.of(context).border),
       ),
-      focusedBorder: const OutlineInputBorder(
-        borderSide: BorderSide(color: Color(0xFFB8333A), width: 1.8),
+      focusedBorder: OutlineInputBorder(
+        borderSide: BorderSide(color: AppColors.of(context).accent, width: 1.8),
       ),
     );
   }
@@ -535,14 +536,14 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('GPA & Study Calculator'),
-        backgroundColor: const Color(0xFFB8333A),
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).primary,
+        foregroundColor: AppColors.of(context).onFilled,
         elevation: 0,
         actions: [
           TextButton.icon(
             onPressed: _confirmReset,
-            icon: const Icon(Icons.refresh, color: Colors.white, size: 18),
-            label: const Text('Reset', style: TextStyle(color: Colors.white)),
+            icon: Icon(Icons.refresh, color: AppColors.of(context).onFilled, size: 18),
+            label: Text('Reset', style: TextStyle(color: AppColors.of(context).onFilled)),
           ),
         ],
       ),
@@ -567,9 +568,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: const Color(0xFFEEF4FA),
-                    foregroundColor: const Color(0xFF1E3A5F),
-                    side: const BorderSide(color: Color(0xFF2C4A6E), width: 1.3),
+                    backgroundColor: AppColors.of(context).adminTint,
+                    foregroundColor: AppColors.of(context).adminText,
+                    side: BorderSide(color: AppColors.of(context).adminText, width: 1.3),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(6),
                     ),
@@ -582,8 +583,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(color: const Color(0xFF333333), width: 1.2),
+                  color: AppColors.of(context).card,
+                  border: Border.all(color: AppColors.of(context).border, width: 1.2),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Column(
@@ -654,8 +655,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(color: const Color(0xFF333333), width: 1.2),
+                  color: AppColors.of(context).card,
+                  border: Border.all(color: AppColors.of(context).border, width: 1.2),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Column(
@@ -670,7 +671,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                         ),
                         Text(
                           '${_subjects.length} subject(s)',
-                          style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                          style: TextStyle(fontSize: 12, color: AppColors.of(context).secondaryText),
                         ),
                       ],
                     ),
@@ -681,8 +682,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFAFAFA),
-                          border: Border.all(color: Colors.grey.shade500),
+                          color: AppColors.of(context).innerCard,
+                          border: Border.all(color: AppColors.of(context).borderLight),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Column(
@@ -706,7 +707,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                                 ),
                                 IconButton(
                                   tooltip: 'Remove Subject',
-                                  icon: const Icon(Icons.close, color: Color(0xFFA61C1C)),
+                                  icon: Icon(Icons.close, color: AppColors.of(context).errorText),
                                   onPressed: () => _removeSubject(index),
                                 ),
                               ],
@@ -763,8 +764,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                         icon: const Icon(Icons.add),
                         label: const Text('Add Another Subject'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: const Color(0xFF222222),
-                          side: const BorderSide(color: Color(0xFF333333), width: 1.3),
+                          foregroundColor: AppColors.of(context).text,
+                          side: BorderSide(color: AppColors.of(context).border, width: 1.3),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(5),
                           ),
@@ -783,12 +784,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 child: ElevatedButton.icon(
                   onPressed: _isSaving ? null : _calculateAndSave,
                   icon: _isSaving
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: AppColors.of(context).onFilled,
                           ),
                         )
                       : const Icon(Icons.check_circle_outline),
@@ -797,12 +798,12 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFB8333A),
-                    foregroundColor: Colors.white,
+                    backgroundColor: AppColors.of(context).primary,
+                    foregroundColor: AppColors.of(context).onFilled,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(6),
-                      side: const BorderSide(color: Color(0xFF222222), width: 1.5),
+                      side: BorderSide(color: AppColors.of(context).border, width: 1.5),
                     ),
                   ),
                 ),

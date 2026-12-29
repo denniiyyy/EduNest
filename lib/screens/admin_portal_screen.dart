@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/admin_session.dart';
+import '../theme/app_colors.dart';
 import '../widgets/edunest_logo.dart';
 import 'admin_dashboard_screen.dart';
 import 'admin_login_screen.dart';
@@ -31,29 +32,29 @@ class _AdminPortalScreenState extends State<AdminPortalScreen> {
     );
   }
 
-  // Red bar at the very top. Tapping anywhere on it closes the admin area.
+  // Green bar at the very top. Tapping anywhere on it closes the admin area.
   Widget _buildEduNestBar() {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light, // white status bar icons
       child: Material(
-        color: const Color(0xFFB8333A),
+        color: AppColors.of(context).primary,
         child: InkWell(
           onTap: () => Navigator.pop(context),
-          child: const SafeArea(
+          child: SafeArea(
             bottom: false,
             child: SizedBox(
               height: 48,
               child: Row(
                 children: [
-                  SizedBox(width: 16),
-                  Icon(Icons.arrow_back, color: Colors.white),
-                  SizedBox(width: 12),
-                  EduNestLogo(size: 30),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 16),
+                  Icon(Icons.arrow_back, color: AppColors.of(context).onFilled),
+                  const SizedBox(width: 12),
+                  const EduNestLogo(size: 30),
+                  const SizedBox(width: 10),
                   Text(
                     'Back to main page',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppColors.of(context).onFilled,
                       fontSize: 14.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -74,7 +75,7 @@ class _AdminPortalScreenState extends State<AdminPortalScreen> {
         children: [
           _buildEduNestBar(),
           Expanded(
-            // The red bar already covers the status bar area, so remove that
+            // The green bar already covers the status bar area, so remove that
             // space here or the navy AppBar would add it a second time.
             child: MediaQuery.removePadding(
               context: context,

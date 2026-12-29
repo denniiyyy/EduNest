@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../database/database_helper.dart';
 import '../models/learning_resource_model.dart';
+import '../theme/app_colors.dart';
 import '../widgets/edunest_logo.dart';
 
 class InfoScreen extends StatefulWidget {
@@ -65,7 +66,7 @@ class _InfoScreenState extends State<InfoScreen> {
                   ? Icons.keyboard_arrow_up
                   : Icons.keyboard_arrow_down,
               size: 20,
-              color: Colors.white,
+              color: AppColors.of(context).onFilled,
             ),
           ],
         ),
@@ -79,7 +80,7 @@ class _InfoScreenState extends State<InfoScreen> {
       icon: Icon(icon, size: 18),
       label: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
       style: TextButton.styleFrom(
-        foregroundColor: const Color(0xFFB8333A),
+        foregroundColor: AppColors.of(context).accent,
         minimumSize: const Size(48, 48),
       ),
     );
@@ -89,9 +90,9 @@ class _InfoScreenState extends State<InfoScreen> {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFF333333), width: 1.5)),
+      decoration: BoxDecoration(
+        color: AppColors.of(context).card,
+        border: Border(bottom: BorderSide(color: AppColors.of(context).border, width: 1.5)),
       ),
       child: Wrap(
         children: widget.isAdminLoggedIn
@@ -136,9 +137,9 @@ class _InfoScreenState extends State<InfoScreen> {
     final uri = Uri.tryParse(normalized);
     if (uri == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Invalid resource link.'),
-          backgroundColor: Color(0xFFA61C1C),
+        SnackBar(
+          content: const Text('Invalid resource link.'),
+          backgroundColor: AppColors.of(context).error,
         ),
       );
       return;
@@ -148,9 +149,9 @@ class _InfoScreenState extends State<InfoScreen> {
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!opened && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not open browser for this resource.'),
-            backgroundColor: Color(0xFFA61C1C),
+          SnackBar(
+            content: const Text('Could not open browser for this resource.'),
+            backgroundColor: AppColors.of(context).error,
           ),
         );
       }
@@ -159,7 +160,7 @@ class _InfoScreenState extends State<InfoScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error opening link: $e'),
-          backgroundColor: const Color(0xFFA61C1C),
+          backgroundColor: AppColors.of(context).error,
         ),
       );
     }
@@ -173,8 +174,8 @@ class _InfoScreenState extends State<InfoScreen> {
         leading: _buildLogoButton(),
         titleSpacing: 4,
         title: const Text('EduNest'),
-        backgroundColor: const Color(0xFFB8333A),
-        foregroundColor: Colors.white,
+        backgroundColor: AppColors.of(context).primary,
+        foregroundColor: AppColors.of(context).onFilled,
         elevation: 0,
         actions: [
           IconButton(
@@ -206,31 +207,31 @@ class _InfoScreenState extends State<InfoScreen> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFDF2F2),
-                      border: Border.all(color: const Color(0xFF333333), width: 1.5),
+                      color: AppColors.of(context).primaryTint,
+                      border: Border.all(color: AppColors.of(context).border, width: 1.5),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Column(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.school, color: Color(0xFFB8333A)),
-                            SizedBox(width: 8),
+                            Icon(Icons.school, color: AppColors.of(context).accent),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 'SDG 4: Quality Education',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF7D1D22),
+                                  color: AppColors.of(context).primaryDarkText,
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        SizedBox(height: 8),
-                        Text(
+                        const SizedBox(height: 8),
+                        const Text(
                           'EduNest is a platform that helps students with their studies. It allows students to check their GPA, record their weekly study hours, see if they are eligible for scholarships, and find free textbooks. The main goal is to make education easier and more accessible for everyone.',
                           style: TextStyle(fontSize: 13.5, height: 1.4),
                         ),
@@ -251,12 +252,12 @@ class _InfoScreenState extends State<InfoScreen> {
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFB8333A),
-                        foregroundColor: Colors.white,
+                        backgroundColor: AppColors.of(context).primary,
+                        foregroundColor: AppColors.of(context).onFilled,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(6),
-                          side: const BorderSide(color: Color(0xFF222222), width: 1.5),
+                          side: BorderSide(color: AppColors.of(context).border, width: 1.5),
                         ),
                       ),
                     ),
@@ -264,12 +265,12 @@ class _InfoScreenState extends State<InfoScreen> {
                   const SizedBox(height: 20),
 
                   // Section Title
-                  const Text(
+                  Text(
                     'Saved Learning Resources (Offline SQLite)',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF222222),
+                      color: AppColors.of(context).text,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -283,8 +284,8 @@ class _InfoScreenState extends State<InfoScreen> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
-                        border: Border.all(color: Colors.grey.shade500),
+                        color: AppColors.of(context).card,
+                        border: Border.all(color: AppColors.of(context).borderLight),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: const Text(
@@ -298,8 +299,8 @@ class _InfoScreenState extends State<InfoScreen> {
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          border: Border.all(color: const Color(0xFF333333), width: 1.2),
+                          color: AppColors.of(context).card,
+                          border: Border.all(color: AppColors.of(context).border, width: 1.2),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Column(
@@ -323,16 +324,16 @@ class _InfoScreenState extends State<InfoScreen> {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFEEF4FA),
-                                    border: Border.all(color: const Color(0xFF2C4A6E)),
+                                    color: AppColors.of(context).adminTint,
+                                    border: Border.all(color: AppColors.of(context).adminText),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
                                     item.category,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF1E3A5F),
+                                      color: AppColors.of(context).adminText,
                                     ),
                                   ),
                                 ),
@@ -343,7 +344,7 @@ class _InfoScreenState extends State<InfoScreen> {
                               'By ${item.author}',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey.shade700,
+                                color: AppColors.of(context).secondaryText,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -365,8 +366,8 @@ class _InfoScreenState extends State<InfoScreen> {
                                     style: TextStyle(fontSize: 12),
                                   ),
                                   style: OutlinedButton.styleFrom(
-                                    foregroundColor: const Color(0xFF2C4A6E),
-                                    side: const BorderSide(color: Color(0xFF2C4A6E)),
+                                    foregroundColor: AppColors.of(context).adminText,
+                                    side: BorderSide(color: AppColors.of(context).adminText),
                                     visualDensity: VisualDensity.compact,
                                   ),
                                 ),

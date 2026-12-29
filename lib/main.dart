@@ -4,6 +4,7 @@ import 'screens/admin_portal_screen.dart';
 import 'screens/books_api_screen.dart';
 import 'screens/calculator_screen.dart';
 import 'screens/info_screen.dart';
+import 'theme/app_colors.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,11 +21,11 @@ class EduNestApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFB8333A),
-          secondary: const Color(0xFF2C4A6E),
+          seedColor: AppColors.light.accent,
+          secondary: AppColors.light.adminText,
         ),
-        scaffoldBackgroundColor: const Color(0xFFF5F5F5),
-        dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
+        scaffoldBackgroundColor: AppColors.light.page,
+        dialogTheme: DialogThemeData(backgroundColor: AppColors.light.card),
         useMaterial3: true,
       ),
       home: const MainNavigationScreen(),
@@ -99,18 +100,18 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         ],
       ),
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: Border(
-            top: BorderSide(color: Color(0xFF333333), width: 1.5),
+            top: BorderSide(color: AppColors.of(context).border, width: 1.5),
           ),
         ),
         child: BottomNavigationBar(
           currentIndex: _selectedIndex,
           onTap: _switchTab,
           type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.white,
-          selectedItemColor: const Color(0xFFB8333A),
-          unselectedItemColor: const Color(0xFF555555),
+          backgroundColor: AppColors.of(context).card,
+          selectedItemColor: AppColors.of(context).accent,
+          unselectedItemColor: AppColors.of(context).secondaryText,
           selectedFontSize: 12,
           unselectedFontSize: 11.5,
           elevation: 0,
