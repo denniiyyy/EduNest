@@ -109,6 +109,53 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     );
   }
 
+  // True when the form still has its default values and nothing is typed
+  bool get _isUntouched =>
+      _nameController.text.isEmpty &&
+      _studentIdController.text.isEmpty &&
+      _educationLevel == 'Degree' &&
+      _semester == 'Semester 1' &&
+      _subjects.length == 2 &&
+      _subjects.every((s) =>
+          s.nameController.text.isEmpty &&
+          s.creditController.text == '3' &&
+          s.grade == 'A');
+
+  // Ask first, because a reset removes everything the student typed
+  Future<void> _confirmReset() async {
+    if (_isUntouched) {
+      _formKey.currentState?.reset(); // Only clears old error messages
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('The form is already empty.')),
+      );
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Reset Form?'),
+        content: const Text(
+          'This will clear your details and all subjects. Saved semesters are not affected.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFA61C1C),
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) _resetForm();
+  }
+
   Future<bool> _confirmReplace() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -493,7 +540,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         elevation: 0,
         actions: [
           TextButton.icon(
-            onPressed: _resetForm,
+            onPressed: _confirmReset,
             icon: const Icon(Icons.refresh, color: Colors.white, size: 18),
             label: const Text('Reset', style: TextStyle(color: Colors.white)),
           ),
