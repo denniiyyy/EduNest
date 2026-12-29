@@ -61,8 +61,8 @@
       font-weight: 700;
       padding: 2px 7px;
       border: 1.5px solid #222;
-      background: #f3e2e3;
-      color: #7d1d22;
+      background: #e3f2ed;
+      color: #0b5d47;
     }
     .screen-role.admin {
       background: #e1eaf2;
@@ -89,8 +89,9 @@
       position: relative;
     }
 
+    /* Emerald gradient: lighter in the middle, darker at both sides */
     .wf-appbar {
-      background: #b8333a;
+      background: radial-gradient(circle 122px at center, #007b64, #00624e);
       color: #fff;
       border-bottom: 2px solid #222;
       padding: 9px 10px;
@@ -123,8 +124,12 @@
       font-size: 11px;
       position: relative;
     }
-    .wf-box.tint-red {
-      background: #fdf2f2;
+    .wf-box.gradient {
+      background: radial-gradient(circle 122px at center, #007b64, #00624e);
+      color: #fff;
+    }
+    .wf-box.tint-mint {
+      background: #e3f2ed;
     }
     .wf-box.tint-blue {
       background: #eef4fa;
@@ -164,7 +169,7 @@
     .wf-btn {
       border: 1.5px solid #222;
       border-radius: 4px;
-      background: #b8333a;
+      background: #18725f;
       color: #fff;
       text-align: center;
       padding: 6px;
@@ -238,8 +243,8 @@
     }
     .wf-nav div:last-child { border-right: none; }
     .wf-nav div.active {
-      background: #fdf2f2;
-      color: #b8333a;
+      background: #e3f2ed;
+      color: #18725f;
       font-weight: 700;
     }
     /* Clickable logo, opened top navigation bar and EduNest bar */
@@ -256,16 +261,19 @@
     .wf-topnav {
       border-bottom: 2px solid #222;
       background: #fff;
-      color: #b8333a;
-      padding: 7px 10px;
+      color: #18725f;
+      padding: 3px 10px;
       font-size: 10.5px;
       font-weight: 700;
+    }
+    .wf-topnav div {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      padding: 4px 0;
     }
     .wf-homebar {
-      background: #b8333a;
+      background: radial-gradient(circle 122px at center, #007b64, #00624e);
       color: #fff;
       padding: 7px 10px;
       font-size: 11px;
@@ -273,6 +281,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+
+    .wf-radio {
+      font-size: 10.5px;
+      padding: 1px 0;
     }
 
     /* Simple numbered annotation markers */
@@ -333,7 +346,7 @@
 
   <div class="doc-header">
     <h1>EduNest (SDG 4: Quality Education) — Low-Fidelity Wireframes</h1>
-    <p>Course: ISB26603 Mobile &amp; Ubiquitous Computing &nbsp;|&nbsp; 6 Annotated Screens (User &amp; Admin Flow)</p>
+    <p>Course: ISB26603 Mobile &amp; Ubiquitous Computing &nbsp;|&nbsp; 7 Annotated Screens (User &amp; Admin Flow)</p>
   </div>
 
   <div class="grid">
@@ -347,26 +360,26 @@
       <div class="wireframe-layout">
         <div class="phone">
           <div class="wf-appbar">
-            <span class="wf-brand"><svg class="wf-logo" viewBox="0 0 24 24" aria-label="EduNest logo"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="4" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M4.5 13.5h15a7.5 6.5 0 0 1-15 0z" fill="#2c4a6e"/><path d="M12 4 4.7 8 12 12l6-3.3V13h1.3V8z M7.4 10.7v2.6L12 15.8l4.6-2.5v-2.6L12 13.2z" fill="#b8333a"/></svg>&#9652; EduNest <span class="pin">1</span></span>
+            <span class="wf-brand"><svg class="wf-logo" viewBox="0 0 24 24" aria-label="EduNest logo"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="4" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M4.5 13.5h15a7.5 6.5 0 0 1-15 0z" fill="#2c4a6e"/><path d="M12 4 4.7 8 12 12l6-3.3V13h1.3V8z M7.4 10.7v2.6L12 15.8l4.6-2.5v-2.6L12 13.2z" fill="#18725f"/></svg>&#9652; EduNest <span class="pin">1</span></span>
             <span title="Refresh">&#8635;</span>
           </div>
           <div class="wf-topnav">
-            <span>&#8594; Admin Login</span>
-            <span class="pin">2</span>
+            <div><span>&#8594; Admin Login</span> <span class="pin">2</span></div>
+            <div><span>&#9881; Settings</span> <span class="pin">3</span></div>
           </div>
           <div class="wf-body">
-            <div class="wf-box tint-red">
-              <span class="pin pin-abs">3</span>
+            <div class="wf-box gradient">
+              <span class="pin pin-abs">4</span>
               <strong>SDG 4: Quality Education</strong><br />
               EduNest helps students check GPA, study hours, scholarships &amp; free textbooks.
             </div>
             <div class="wf-btn">
               Start GPA &amp; Study Calculator
-              <span class="pin pin-abs">4</span>
+              <span class="pin pin-abs">5</span>
             </div>
             <div class="wf-label">Saved Learning Resources (SQLite)</div>
             <div class="wf-box">
-              <span class="pin pin-abs">5</span>
+              <span class="pin pin-abs">6</span>
               <strong>Cybersecurity Basics</strong> <span class="wf-tag">Security</span><br />
               Open Education Consortium
             </div>
@@ -382,18 +395,19 @@
             <div class="active">Info</div>
             <div>Books</div>
             <div>Calculate</div>
-            <span class="pin pin-abs" style="top:-9px;right:4px;">6</span>
+            <span class="pin pin-abs" style="top:-9px;right:4px;">7</span>
           </div>
         </div>
         <div class="annotations">
           <h3>Annotations</h3>
           <div class="ann-item"><span class="pin">1</span><div><strong>Clickable Logo (Info page only):</strong> Opens and closes the top navigation bar. The small arrow shows that it can be tapped.</div></div>
-          <div class="ann-item"><span class="pin">2</span><div><strong>Top Navigation Bar (shown open):</strong> Closed by default. Logged out: <em>Admin Login</em>. Logged in: <em>Admin Dashboard</em> and <em>Logout</em>.</div></div>
-          <div class="ann-item"><span class="pin">3</span><div><strong>SDG 4 Info Box:</strong> Brief overview of Quality Education goals and app purpose.</div></div>
-          <div class="ann-item"><span class="pin">4</span><div><strong>Start Calculator Button:</strong> Shortcut to the Calculate tab (Screen 2).</div></div>
-          <div class="ann-item"><span class="pin">5</span><div><strong>Resource Cards (SQLite READ):</strong> Lists admin-managed study guides offline. Resources with a link show <em>Read / Open Link</em>.</div></div>
-          <div class="ann-item"><span class="pin">6</span><div><strong>Bottom Navigation Bar:</strong> Switches between Info, Books and Calculate. Each tab keeps what was typed.</div></div>
-          <div class="flow-note"><strong>Flow:</strong> Info &rarr; Books or Calculate from the bottom bar. Logo &rarr; Admin Login &rarr; Screen 5.</div>
+          <div class="ann-item"><span class="pin">2</span><div><strong>Top Navigation Bar (shown open):</strong> A vertical list, closed by default. Logged out: <em>Admin Login</em>. Logged in: <em>Admin Dashboard</em> and <em>Logout</em>.</div></div>
+          <div class="ann-item"><span class="pin">3</span><div><strong>Settings:</strong> Always the last item. Opens Screen 7 for everyone, no login needed.</div></div>
+          <div class="ann-item"><span class="pin">4</span><div><strong>SDG 4 Info Box:</strong> White text on the emerald gradient. Brief overview of Quality Education goals and app purpose.</div></div>
+          <div class="ann-item"><span class="pin">5</span><div><strong>Start Calculator Button:</strong> Shortcut to the Calculate tab (Screen 2).</div></div>
+          <div class="ann-item"><span class="pin">6</span><div><strong>Resource Cards (SQLite READ):</strong> Lists admin-managed study guides offline. Resources with a link show <em>Read / Open Link</em>.</div></div>
+          <div class="ann-item"><span class="pin">7</span><div><strong>Bottom Navigation Bar:</strong> Switches between Info, Books and Calculate. Each tab keeps what was typed.</div></div>
+          <div class="flow-note"><strong>Flow:</strong> Info &rarr; Books or Calculate from the bottom bar. Logo &rarr; Admin Login &rarr; Screen 5. Logo &rarr; Settings &rarr; Screen 7.</div>
         </div>
       </div>
     </div>
@@ -434,12 +448,22 @@
                 <div class="wf-input" style="max-width:46px;">Cr: 3</div>
                 <div class="wf-input" style="max-width:46px;background:#eef4fa;">B+ &#9662;</div>
               </div>
-              <div class="wf-btn outline" style="padding:3px;font-size:10px;">+ Add Subject</div>
+              <div class="wf-btn outline" style="padding:3px;font-size:10px;">+ Add Another Subject</div>
             </div>
             <div style="font-size:9.5px;color:#a61c1c;">* Error shown below field if empty/invalid</div>
             <div class="wf-btn">
               Calculate &amp; Save Result
               <span class="pin pin-abs">5</span>
+            </div>
+            <div class="wf-label" style="margin:auto 0 -4px;">Dialog after tapping Reset:</div>
+            <div class="wf-box" style="border-radius:9px;">
+              <span class="pin pin-abs">6</span>
+              <strong>Reset Form?</strong>
+              <div style="font-size:9.5px;">This will clear your details and all subjects.</div>
+              <div class="wf-row" style="margin-top:4px;">
+                <div class="wf-btn outline" style="padding:2px;font-size:9px;">Cancel</div>
+                <div class="wf-btn" style="padding:2px;font-size:9px;background:#a61c1c;">Reset</div>
+              </div>
             </div>
           </div>
           <div class="wf-nav">
@@ -450,12 +474,14 @@
         </div>
         <div class="annotations">
           <h3>Annotations</h3>
-          <div class="ann-item"><span class="pin">1</span><div><strong>Reset Button:</strong> Clears all inputs for a fresh calculation.</div></div>
+          <div class="ann-item"><span class="pin">1</span><div><strong>Reset Button:</strong> Starts a fresh form. It asks first (see 6), so typing is not lost by accident.</div></div>
           <div class="ann-item"><span class="pin">2</span><div><strong>Student Form:</strong> Collects name &amp; numeric Student ID saved in <code>students</code> table.</div></div>
           <div class="ann-item"><span class="pin">3</span><div><strong>Level &amp; Semester Dropdowns:</strong> Fixed choices for education level and Semester 1&ndash;11.</div></div>
           <div class="ann-item"><span class="pin">4</span><div><strong>Subject Rows:</strong> Dynamic rows for subject name, credit hours &amp; grade.</div></div>
           <div class="ann-item"><span class="pin">5</span><div><strong>Calculate &amp; Save:</strong> Validates form, computes GPA, study hours &amp; eligibility, saves to SQLite (CREATE), and opens Screen 3. Asks before replacing a semester that is already saved.</div></div>
+          <div class="ann-item"><span class="pin">6</span><div><strong>Reset Confirmation:</strong> <em>Cancel</em>, tapping outside or the Android back button keeps the form. <em>Reset</em> clears it. Saved semesters are not affected. An untouched form shows a message instead.</div></div>
           <div class="flow-note"><strong>Validation:</strong> Rejects blank fields or invalid numeric Student ID with clear error message.</div>
+          <div class="flow-note"><strong>My details:</strong> Name, Student ID and level are filled in from Screen 7 when they are saved there.</div>
         </div>
       </div>
     </div>
@@ -486,20 +512,20 @@
                 <strong>15 Credits</strong>
               </div>
               <div class="wf-box tint-blue" style="text-align:center;">
-                <div class="wf-label">Study Plan</div>
+                <div class="wf-label">Weekly Study Plan</div>
                 <strong>30 hrs / wk</strong>
               </div>
             </div>
             <div class="wf-box">
               <span class="pin pin-abs">4</span>
-              <div class="wf-label">Recommendation</div>
+              <div class="wf-label">Study Recommendation</div>
               Great standing! Maintain 2 hrs/credit weekly and check scholarship resources.
             </div>
             <div class="wf-btn navy">
               Export Report as PDF
               <span class="pin pin-abs">5</span>
             </div>
-            <div class="wf-btn outline">New Calculation</div>
+            <div class="wf-btn outline">Back to Calculator</div>
           </div>
         </div>
         <div class="annotations">
@@ -528,7 +554,7 @@
           <div class="wf-body">
             <div class="wf-row" style="position:relative;">
               <div class="wf-input" style="margin:0;">Search subject (e.g. Python)</div>
-              <div class="wf-btn navy" style="max-width:54px;padding:4px;">Search</div>
+              <div class="wf-btn navy" style="max-width:66px;padding:4px 14px 4px 4px;">Search</div>
               <span class="pin pin-abs">1</span>
             </div>
             <div style="position:relative;">
@@ -593,7 +619,7 @@
       <div class="wireframe-layout">
         <div class="phone">
           <div class="wf-homebar">
-            <span class="wf-brand">&larr; <svg class="wf-logo" viewBox="0 0 24 24" aria-label="EduNest logo"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="4" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M4.5 13.5h15a7.5 6.5 0 0 1-15 0z" fill="#2c4a6e"/><path d="M12 4 4.7 8 12 12l6-3.3V13h1.3V8z M7.4 10.7v2.6L12 15.8l4.6-2.5v-2.6L12 13.2z" fill="#b8333a"/></svg> Back to main page</span>
+            <span class="wf-brand">&larr; <svg class="wf-logo" viewBox="0 0 24 24" aria-label="EduNest logo"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="4" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M4.5 13.5h15a7.5 6.5 0 0 1-15 0z" fill="#2c4a6e"/><path d="M12 4 4.7 8 12 12l6-3.3V13h1.3V8z M7.4 10.7v2.6L12 15.8l4.6-2.5v-2.6L12 13.2z" fill="#18725f"/></svg> Back to main page</span>
             <span class="pin">1</span>
           </div>
           <div class="wf-appbar admin-bar">
@@ -647,18 +673,18 @@
       <div class="wireframe-layout">
         <div class="phone">
           <div class="wf-homebar">
-            <span class="wf-brand">&larr; <svg class="wf-logo" viewBox="0 0 24 24" aria-label="EduNest logo"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="4" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M4.5 13.5h15a7.5 6.5 0 0 1-15 0z" fill="#2c4a6e"/><path d="M12 4 4.7 8 12 12l6-3.3V13h1.3V8z M7.4 10.7v2.6L12 15.8l4.6-2.5v-2.6L12 13.2z" fill="#b8333a"/></svg> Back to main page</span>
+            <span class="wf-brand">&larr; <svg class="wf-logo" viewBox="0 0 24 24" aria-label="EduNest logo"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="4" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M4.5 13.5h15a7.5 6.5 0 0 1-15 0z" fill="#2c4a6e"/><path d="M12 4 4.7 8 12 12l6-3.3V13h1.3V8z M7.4 10.7v2.6L12 15.8l4.6-2.5v-2.6L12 13.2z" fill="#18725f"/></svg> Back to main page</span>
             <span class="pin">1</span>
           </div>
           <div class="wf-appbar admin-bar">
             <span>Admin Dashboard</span>
-            <span style="font-size:10px;">PDF<span class="pin">2</span> Out<span class="pin">3</span></span>
+            <span style="font-size:10px;">PDF <span class="pin" style="margin-right:4px;">2</span> Out <span class="pin">3</span></span>
           </div>
           <div class="wf-body">
             <div class="wf-row" style="position:relative;">
               <span class="pin pin-abs">4</span>
               <div class="wf-box tint-blue" style="text-align:center;"><strong>12</strong><br />Records</div>
-              <div class="wf-box tint-red" style="text-align:center;"><strong>5</strong><br />Resources</div>
+              <div class="wf-box tint-mint" style="text-align:center;"><strong>5</strong><br />Resources</div>
             </div>
             <div class="wf-row" style="position:relative;">
               <div class="wf-btn navy" style="padding:4px;font-size:10px;">Student Records</div>
@@ -702,6 +728,64 @@
           <div class="ann-item"><span class="pin">7</span><div><strong>View Subjects:</strong> Expands to show every subject, credit hour and grade the student entered.</div></div>
           <div class="ann-item"><span class="pin">8</span><div><strong>Add Manual / Import API Book (Advanced):</strong> Two buttons on the Resources tab. Add a resource by hand, or import a book from Open Library into SQLite.</div></div>
           <div class="flow-note"><strong>Flow:</strong> EduNest bar &rarr; Screen 1, still logged in. Logout &rarr; Screen 5. The dashboard cannot be opened again without logging in.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 7 -->
+    <div class="screen-card">
+      <div class="screen-title">
+        <span>Screen 7: Settings</span>
+        <span class="screen-role">USER: SETTINGS</span>
+      </div>
+      <div class="wireframe-layout">
+        <div class="phone">
+          <div class="wf-appbar">
+            <span>&larr; Settings</span>
+            <span class="pin">1</span>
+          </div>
+          <div class="wf-body">
+            <div class="wf-box">
+              <span class="pin pin-abs">2</span>
+              <div class="wf-label">Appearance</div>
+              <div class="wf-radio">&#9673; Light</div>
+              <div class="wf-radio">&#9675; Dark</div>
+              <div class="wf-radio">&#9675; Use phone setting</div>
+            </div>
+            <div class="wf-box">
+              <span class="pin pin-abs">3</span>
+              <div class="wf-label">Text size</div>
+              <div class="wf-radio">&#9673; Normal</div>
+              <div class="wf-radio">&#9675; Large</div>
+            </div>
+            <div class="wf-box">
+              <span class="pin pin-abs">4</span>
+              <div class="wf-label">My details</div>
+              <div class="wf-input">Full Name</div>
+              <div class="wf-input">Student ID</div>
+              <div class="wf-input" style="background:#eef4fa;">Education Level: Not set &#9662;</div>
+              <div class="wf-row" style="position:relative;">
+                <div class="wf-btn outline" style="padding:3px;font-size:10px;">Clear</div>
+                <div class="wf-btn" style="padding:3px;font-size:10px;">Save</div>
+              </div>
+            </div>
+            <div class="wf-box">
+              <span class="pin pin-abs">5</span>
+              <div class="wf-label">About EduNest</div>
+              <span class="wf-brand"><svg class="wf-logo" viewBox="0 0 24 24" aria-label="EduNest logo"><rect x="0.6" y="0.6" width="22.8" height="22.8" rx="4" fill="#fff" stroke="#222" stroke-width="1.2"/><path d="M4.5 13.5h15a7.5 6.5 0 0 1-15 0z" fill="#2c4a6e"/><path d="M12 4 4.7 8 12 12l6-3.3V13h1.3V8z M7.4 10.7v2.6L12 15.8l4.6-2.5v-2.6L12 13.2z" fill="#18725f"/></svg> <span>Version 1.0.0</span></span>
+              <div style="font-size:9.5px;color:#555;">Book data comes from Open Library.</div>
+            </div>
+          </div>
+        </div>
+        <div class="annotations">
+          <h3>Annotations</h3>
+          <div class="ann-item"><span class="pin">1</span><div><strong>Back Button:</strong> Returns to Screen 1. This page opens full screen, so it has no bottom navigation.</div></div>
+          <div class="ann-item"><span class="pin">2</span><div><strong>Appearance:</strong> Light (default), Dark or the phone's own setting. The whole app changes at once, and a half-filled calculator form is kept.</div></div>
+          <div class="ann-item"><span class="pin">3</span><div><strong>Text Size:</strong> Normal follows the phone. Large is about 15% bigger than that.</div></div>
+          <div class="ann-item"><span class="pin">4</span><div><strong>My Details:</strong> All optional. A Student ID must have 6&ndash;12 digits. Saved details fill in an untouched calculator form and never replace typed text.</div></div>
+          <div class="ann-item"><span class="pin">5</span><div><strong>About:</strong> Shows the logo, app version, SDG 4 purpose and the source of the book data.</div></div>
+          <div class="flow-note"><strong>Flow:</strong> Screen 1 logo &rarr; Settings &rarr; this page. No login is needed.</div>
+          <div class="flow-note"><strong>Storage:</strong> Choices are saved with <code>shared_preferences</code> and are still there after a restart. The admin password and login are never stored here.</div>
         </div>
       </div>
     </div>
