@@ -8,6 +8,7 @@ import 'screens/info_screen.dart';
 import 'screens/settings_screen.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
+import 'widgets/student_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -62,7 +63,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   final AdminSession _adminSession = AdminSession();
   int _selectedIndex = _infoTab;
   bool _booksOpened = false;
-  int _infoRefreshCount = 0;
+  int _refreshCount = 0;
 
   void _switchTab(int index) {
     // Hide the keyboard, because the old tab stays alive behind the new one
@@ -70,7 +71,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     setState(() {
       _selectedIndex = index;
       if (index == _booksTab) _booksOpened = true;
-      _infoRefreshCount++;
+      _refreshCount++;
     });
   }
 
@@ -83,7 +84,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     );
     if (!mounted) return;
     // Back from admin: reload Info so resource changes appear
-    setState(() => _infoRefreshCount++);
+    setState(() => _refreshCount++);
   }
 
   void _openSettings() {
@@ -102,22 +103,26 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The same menu under the logo on all three tabs
+    final menu = StudentMenu(
+      refreshCount: _refreshCount,
+      isAdminLoggedIn: _adminSession.isLoggedIn,
+      onOpenAdmin: _openAdminPortal,
+      onLogout: _logoutAdmin,
+      onOpenSettings: _openSettings,
+    );
     return Scaffold(
       // IndexedStack keeps every tab alive, so a half-filled form is not lost
       body: IndexedStack(
         index: _selectedIndex,
         children: [
           InfoScreen(
-            refreshCount: _infoRefreshCount,
-            isAdminLoggedIn: _adminSession.isLoggedIn,
+            menu: menu,
             onStartCalculator: () => _switchTab(_calculateTab),
-            onOpenAdmin: _openAdminPortal,
-            onLogout: _logoutAdmin,
-            onOpenSettings: _openSettings,
           ),
           // Built on first visit only, so the API is not called at app launch
-          _booksOpened ? const BooksApiScreen() : const SizedBox.shrink(),
-          const CalculatorScreen(),
+          _booksOpened ? BooksApiScreen(menu: menu) : const SizedBox.shrink(),
+          CalculatorScreen(menu: menu),
         ],
       ),
       bottomNavigationBar: Container(

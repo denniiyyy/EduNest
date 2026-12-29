@@ -11,6 +11,7 @@ import 'test_helpers.dart';
 
 void main() {
   setUpAll(setUpTestDatabase);
+  setUp(useSettings);
   tearDownAll(tearDownTestDatabase);
 
   int selectedTab(WidgetTester tester) => tester
@@ -54,36 +55,139 @@ void main() {
     expect(find.text('Ali Bin Ahmad'), findsOneWidget);
   });
 
-  testWidgets('Logo opens and closes the top bar, on Info only',
+  testWidgets('Logo opens and closes the menu on all three tabs',
       (tester) async {
     await startApp(tester);
-    expect(find.text('Admin Login'), findsNothing);
+    Finder inTopBar(Finder finder) =>
+        find.descendant(of: find.byType(AppBar), matching: finder);
 
-    await tapAndSettle(tester, find.byType(EduNestLogo));
-    expect(find.text('Admin Login'), findsOneWidget);
-    await tapAndSettle(tester, find.byType(EduNestLogo));
-    expect(find.text('Admin Login'), findsNothing);
+    for (final name in ['Info', 'Books', 'Calculate']) {
+      await tapAndSettle(tester, tab(name));
+      expect(inTopBar(find.text('EduNest')), findsOneWidget);
+      expect(
+        inTopBar(find.byTooltip('Refresh Resources')),
+        name == 'Info' ? findsOneWidget : findsNothing,
+      );
+      expect(
+        inTopBar(find.text('Reset')),
+        name == 'Calculate' ? findsOneWidget : findsNothing,
+      );
+      expect(find.text('Admin Login'), findsNothing);
 
-    final touchArea = tester.getSize(
-      find.ancestor(
-        of: find.byType(EduNestLogo),
-        matching: find.byType(InkWell),
-      ),
-    );
-    expect(touchArea.width, greaterThanOrEqualTo(48));
-    expect(touchArea.height, greaterThanOrEqualTo(48));
+      await tapAndSettle(tester, find.byType(EduNestLogo));
+      expect(find.text('Admin Login'), findsOneWidget);
+      expect(find.text('Settings'), findsOneWidget);
+      await tapAndSettle(tester, find.byType(EduNestLogo));
+      expect(find.text('Admin Login'), findsNothing);
 
-    // Changing tab closes the bar, and other tabs have no logo
-    await tapAndSettle(tester, find.byType(EduNestLogo));
-    await tapAndSettle(tester, tab('Books'));
-    expect(find.byType(EduNestLogo), findsNothing);
-    await tapAndSettle(tester, tab('Calculate'));
-    expect(find.byType(EduNestLogo), findsNothing);
-    await tapAndSettle(tester, tab('Info'));
-    expect(find.text('Admin Login'), findsNothing);
+      final touchArea = tester.getSize(
+        find.ancestor(
+          of: find.byType(EduNestLogo),
+          matching: find.byType(InkWell),
+        ),
+      );
+      expect(touchArea.width, greaterThanOrEqualTo(48));
+      expect(touchArea.height, greaterThanOrEqualTo(48));
+
+      // Leave it open: changing tab closes it, here and on the next tab
+      await tapAndSettle(tester, find.byType(EduNestLogo));
+      await tapAndSettle(tester, tab(name == 'Info' ? 'Books' : 'Info'));
+      expect(find.text('Admin Login'), findsNothing);
+      await tapAndSettle(tester, tab(name));
+      expect(find.text('Admin Login'), findsNothing);
+    }
   });
 
-  testWidgets('Admin pages hide the bottom bar and both back ways return to Info',
+  testWidgets('Opening the menu hides the keyboard', (tester) async {
+    await startApp(tester);
+    await tapAndSettle(tester, tab('Calculate'));
+    await tester.showKeyboard(find.widgetWithText(TextFormField, 'Full Name *'));
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tapAndSettle(tester, find.byType(EduNestLogo));
+    expect(tester.testTextInput.isVisible, isFalse);
+  });
+
+  testWidgets('Menu, login and logout keep the form, the search and the tab',
+      (tester) async {
+    await startApp(tester);
+    await tapAndSettle(tester, tab('Books'));
+    await tester.enterText(find.byType(TextField), 'Networking');
+    await tapAndSettle(tester, tab('Calculate'));
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Full Name *'),
+      'Half done',
+    );
+
+    // Log in from Calculate, come back, then log out from its menu
+    await tapAndSettle(tester, find.byType(EduNestLogo));
+    expect(find.text('Half done'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Admin Login'));
+    await submitLogin(tester, 'admin123');
+    await tapAndSettle(tester, find.text('Back to main page'));
+    expect(selectedTab(tester), 2);
+    expect(find.text('Half done'), findsOneWidget);
+
+    await tapAndSettle(tester, find.byType(EduNestLogo));
+    expect(find.text('Admin Dashboard'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Logout'));
+    expect(find.text('Logged out of Admin Portal.'), findsOneWidget);
+    expect(selectedTab(tester), 2);
+    expect(find.text('Half done'), findsOneWidget);
+
+    await tapAndSettle(tester, tab('Books'));
+    expect(find.text('Networking'), findsOneWidget);
+  });
+
+  testWidgets('Settings and admin go back to the tab they were opened from',
+      (tester) async {
+    await startApp(tester);
+    await tapAndSettle(tester, tab('Books'));
+    await tester.enterText(find.byType(TextField), 'Networking');
+
+    await openSettings(tester);
+    await tapAndSettle(tester, find.byType(BackButton));
+    expect(selectedTab(tester), 1);
+
+    await openAdminLogin(tester);
+    await tester.binding.handlePopRoute(); // Android back button
+    await settle(tester);
+    expect(selectedTab(tester), 1);
+    expect(find.text('Networking'), findsOneWidget);
+  });
+
+  testWidgets('Student tabs do not show technical words', (tester) async {
+    await startApp(tester);
+    for (final name in ['Info', 'Books', 'Calculate']) {
+      await tapAndSettle(tester, tab(name));
+      expect(find.textContaining('SQLite'), findsNothing);
+      expect(find.textContaining('Open Library API'), findsNothing);
+      expect(find.textContaining('Exception'), findsNothing);
+      if (name == 'Books') {
+        // The test has no internet, so this is the connection error
+        expect(
+          find.text(
+            'Unable to load books. Please check your internet connection and try again.',
+          ),
+          findsOneWidget,
+        );
+      }
+    }
+  });
+
+  testWidgets('Books has room for the menu and the error on a short screen',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 440);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await startApp(tester);
+    await tapAndSettle(tester, tab('Books'));
+    await tapAndSettle(tester, find.byType(EduNestLogo));
+    // An overflow would fail the test
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.textContaining('Unable to load books.'), findsOneWidget);
+  });
+
+  testWidgets('Admin pages hide the bottom bar and both back ways return to the tab',
       (tester) async {
     await startApp(tester);
 

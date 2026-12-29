@@ -53,13 +53,13 @@ void main() {
       );
       await tapAndSettle(tester, tab('Books'));
       expect(
-        gradientBehind(tester, appBar('Free Books (Open Library API)')),
+        gradientBehind(tester, appBar('EduNest')),
         gradient,
       );
 
       await tapAndSettle(tester, tab('Calculate'));
       expect(
-        gradientBehind(tester, appBar('GPA & Study Calculator')),
+        gradientBehind(tester, appBar('EduNest')),
         gradient,
       );
       await tapAndSettle(tester, find.text('View My Saved Semesters & CGPA'));

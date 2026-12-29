@@ -8,7 +8,7 @@ import '../widgets/gradient_bar.dart';
 import '../widgets/outlined_input.dart';
 import '../widgets/pattern_background.dart';
 
-// Full-screen page for everyone, opened from the top bar on the Info page
+// Full-screen page for everyone, opened from the logo menu
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
