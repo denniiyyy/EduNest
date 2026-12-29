@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'models/admin_session.dart';
+import 'models/app_settings.dart';
 import 'screens/admin_portal_screen.dart';
 import 'screens/books_api_screen.dart';
 import 'screens/calculator_screen.dart';
 import 'screens/info_screen.dart';
+import 'screens/settings_screen.dart';
 import 'theme/app_colors.dart';
+import 'theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await AppSettings.instance.load();
   runApp(const EduNestApp());
 }
 
@@ -16,19 +20,28 @@ class EduNestApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'EduNest',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: AppColors.light.accent,
-          secondary: AppColors.light.adminText,
-        ),
-        scaffoldBackgroundColor: AppColors.light.page,
-        dialogTheme: DialogThemeData(backgroundColor: AppColors.light.card),
-        useMaterial3: true,
+    final settings = AppSettings.instance;
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, _) => MaterialApp(
+        title: 'EduNest',
+        debugShowCheckedModeBanner: false,
+        theme: buildLightTheme(),
+        darkTheme: buildDarkTheme(),
+        themeMode: settings.themeMode,
+        // Normal keeps the phone's own text size. Large is 15% bigger than that.
+        builder: (context, child) {
+          final media = MediaQuery.of(context);
+          final phoneScale = media.textScaler.scale(14) / 14;
+          return MediaQuery(
+            data: settings.largeText
+                ? media.copyWith(textScaler: TextScaler.linear(phoneScale * 1.15))
+                : media,
+            child: child!,
+          );
+        },
+        home: const MainNavigationScreen(),
       ),
-      home: const MainNavigationScreen(),
     );
   }
 }
@@ -73,6 +86,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     setState(() => _infoRefreshCount++);
   }
 
+  void _openSettings() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const SettingsScreen()),
+    );
+  }
+
   void _logoutAdmin() {
     setState(() => _adminSession.logOut());
     ScaffoldMessenger.of(context).showSnackBar(
@@ -93,6 +113,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             onStartCalculator: () => _switchTab(_calculateTab),
             onOpenAdmin: _openAdminPortal,
             onLogout: _logoutAdmin,
+            onOpenSettings: _openSettings,
           ),
           // Built on first visit only, so the API is not called at app launch
           _booksOpened ? const BooksApiScreen() : const SizedBox.shrink(),

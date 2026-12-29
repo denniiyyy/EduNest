@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../database/database_helper.dart';
 import '../models/academic_record_model.dart';
+import '../models/app_settings.dart';
 import '../models/student_model.dart';
 import '../theme/app_colors.dart';
 import '../utils/academic_rules.dart';
+import '../widgets/outlined_input.dart';
 import '../widgets/safe_dialog.dart';
 import 'result_screen.dart';
 
@@ -49,6 +51,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   };
 
   final List<_SubjectRowInput> _subjects = [];
+
+  // What My details last put in the form, used to tell if it was changed
+  String _filledName = '';
+  String _filledStudentId = '';
+  String _filledLevel = 'Degree';
   bool _isSaving = false;
 
   @override
@@ -56,10 +63,13 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     super.initState();
     _subjects.add(_SubjectRowInput());
     _subjects.add(_SubjectRowInput());
+    _fillMyDetails();
+    AppSettings.instance.addListener(_onSettingsChanged);
   }
 
   @override
   void dispose() {
+    AppSettings.instance.removeListener(_onSettingsChanged);
     _nameController.dispose();
     _studentIdController.dispose();
     for (final s in _subjects) {
@@ -90,31 +100,44 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     });
   }
 
+  // Start a form with the student's saved details, if there are any
+  void _fillMyDetails() {
+    final settings = AppSettings.instance;
+    _filledName = settings.name;
+    _filledStudentId = settings.studentId;
+    _filledLevel =
+        settings.educationLevel.isEmpty ? 'Degree' : settings.educationLevel;
+    _nameController.text = _filledName;
+    _studentIdController.text = _filledStudentId;
+    _educationLevel = _filledLevel;
+  }
+
+  // My details may have changed. Never overwrite what the student typed.
+  void _onSettingsChanged() {
+    if (_isUntouched) setState(_fillMyDetails);
+  }
+
   void _resetForm() {
-    _formKey.currentState?.reset();
-    _nameController.clear();
-    _studentIdController.clear();
+    _formKey.currentState?.reset(); // Clears old error messages
     for (final s in _subjects) {
       s.dispose();
     }
     setState(() {
-      _educationLevel = 'Degree';
+      _fillMyDetails();
       _semester = 'Semester 1';
       _subjects
         ..clear()
         ..add(_SubjectRowInput())
         ..add(_SubjectRowInput());
     });
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Form has been reset.')),
-    );
   }
 
-  // True when the form still has its default values and nothing is typed
+  // True when nothing was changed since the form was filled with the
+  // default values and the saved details
   bool get _isUntouched =>
-      _nameController.text.isEmpty &&
-      _studentIdController.text.isEmpty &&
-      _educationLevel == 'Degree' &&
+      _nameController.text == _filledName &&
+      _studentIdController.text == _filledStudentId &&
+      _educationLevel == _filledLevel &&
       _semester == 'Semester 1' &&
       _subjects.length == 2 &&
       _subjects.every((s) =>
@@ -125,7 +148,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
   // Ask first, because a reset removes everything the student typed
   Future<void> _confirmReset() async {
     if (_isUntouched) {
-      _formKey.currentState?.reset(); // Only clears old error messages
+      _resetForm();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('The form is already empty.')),
       );
@@ -154,7 +177,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         ],
       ),
     );
-    if (confirmed == true && mounted) _resetForm();
+    if (confirmed != true || !mounted) return;
+    _resetForm();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Form has been reset.')),
+    );
   }
 
   Future<bool> _confirmReplace() async {
@@ -514,23 +541,6 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     }
   }
 
-  InputDecoration _outlinedInput(String label, {String? hint}) {
-    return InputDecoration(
-      labelText: label,
-      hintText: hint,
-      isDense: true,
-      filled: true,
-      fillColor: AppColors.of(context).card,
-      border: const OutlineInputBorder(),
-      enabledBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: AppColors.of(context).border),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: AppColors.of(context).accent, width: 1.8),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -597,7 +607,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _nameController,
-                      decoration: _outlinedInput('Full Name *', hint: 'e.g. Ali Bin Ahmad'),
+                      decoration: outlinedInput(context, 'Full Name *', hint: 'e.g. Ali Bin Ahmad'),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
                           return 'Full name is required.';
@@ -609,7 +619,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     TextFormField(
                       controller: _studentIdController,
                       keyboardType: TextInputType.number,
-                      decoration: _outlinedInput(
+                      decoration: outlinedInput(
+                        context,
                         'Student ID *',
                         hint: 'e.g. 52213124001',
                       ),
@@ -627,7 +638,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: _educationLevel,
-                      decoration: _outlinedInput('Education Level'),
+                      decoration: outlinedInput(context, 'Education Level'),
                       items: educationLevels
                           .map((lvl) => DropdownMenuItem(value: lvl, child: Text(lvl)))
                           .toList(),
@@ -638,7 +649,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: _semester,
-                      decoration: _outlinedInput('Semester'),
+                      decoration: outlinedInput(context, 'Semester'),
                       items: semesterNames
                           .map((sem) => DropdownMenuItem(value: sem, child: Text(sem)))
                           .toList(),
@@ -693,7 +704,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                                 Expanded(
                                   child: TextFormField(
                                     controller: row.nameController,
-                                    decoration: _outlinedInput(
+                                    decoration: outlinedInput(
+                                      context,
                                       'Subject ${index + 1} *',
                                       hint: 'e.g. Mobile Computing',
                                     ),
@@ -719,7 +731,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                                   child: TextFormField(
                                     controller: row.creditController,
                                     keyboardType: TextInputType.number,
-                                    decoration: _outlinedInput('Credits (1-6) *'),
+                                    decoration: outlinedInput(context, 'Credits (1-6) *'),
                                     validator: (value) {
                                       final parsed = int.tryParse(value?.trim() ?? '');
                                       if (parsed == null || parsed < 1 || parsed > 6) {
@@ -732,8 +744,9 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: DropdownButtonFormField<String>(
+                                    isExpanded: true, // stops large text from overflowing
                                     initialValue: row.grade,
-                                    decoration: _outlinedInput('Grade'),
+                                    decoration: outlinedInput(context, 'Grade'),
                                     items: _gradePoints.keys
                                         .map(
                                           (g) => DropdownMenuItem(

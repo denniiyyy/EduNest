@@ -5,7 +5,10 @@ import 'test_helpers.dart';
 
 void main() {
   setUpAll(setUpTestDatabase);
-  setUp(clearStudents);
+  setUp(() async {
+    await clearStudents();
+    await useSettings();
+  });
   tearDownAll(tearDownTestDatabase);
 
   Finder field(String label) => find.widgetWithText(TextFormField, label);
@@ -107,6 +110,20 @@ void main() {
     expect(find.text(emptyMessage), findsOneWidget);
     expect(find.text('Full name is required.'), findsNothing);
     expect(find.text('3'), findsNWidgets(2)); // Default credit hours stay
+  });
+
+  testWidgets('Deleted text does not come back after Reset', (tester) async {
+    await openCalculator(tester);
+    await tester.enterText(field('Full Name *'), 'Aina');
+    await tester.enterText(field('Subject 1 *'), 'Maths');
+    await tapAndSettle(tester, find.text('Add Another Subject'));
+    await tapAndSettle(tester, find.byTooltip('Remove Subject').last);
+    await tester.enterText(field('Full Name *'), '');
+    await tester.enterText(field('Subject 1 *'), '');
+    await tapAndSettle(tester, resetButton);
+    expect(find.text(emptyMessage), findsOneWidget);
+    expect(find.text('Aina'), findsNothing);
+    expect(find.text('Maths'), findsNothing);
   });
 
   testWidgets('Changing only the credit hours counts as touched',

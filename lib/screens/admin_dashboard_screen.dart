@@ -978,7 +978,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         ),
                       ),
                     ),
-                    child: const Text('Student Records'),
+                    child: const Text('Student Records', textAlign: TextAlign.center),
                   ),
                 ),
                 const SizedBox(width: 8),

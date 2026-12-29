@@ -3,10 +3,13 @@ import 'dart:io';
 import 'package:edureach_app/database/database_helper.dart';
 import 'package:edureach_app/main.dart';
 import 'package:edureach_app/models/academic_record_model.dart';
+import 'package:edureach_app/models/app_settings.dart';
 import 'package:edureach_app/models/student_model.dart';
 import 'package:edureach_app/widgets/edunest_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 late Directory _tempFolder;
@@ -23,6 +26,19 @@ Future<void> tearDownTestDatabase() async {
   final db = await DatabaseHelper.instance.database;
   await db.close();
   await _tempFolder.delete(recursive: true);
+}
+
+// Start with these saved settings, as if the app was just opened
+Future<void> useSettings([Map<String, Object> saved = const {}]) async {
+  SharedPreferences.setMockInitialValues(saved);
+  PackageInfo.setMockInitialValues(
+    appName: 'EduNest',
+    packageName: 'com.unikl.sdg4.edureach_app',
+    version: '1.0.0',
+    buildNumber: '1',
+    buildSignature: '',
+  );
+  await AppSettings.instance.load();
 }
 
 Future<void> clearStudents() async {
@@ -98,6 +114,11 @@ Finder tab(String label) => find.descendant(
 Future<void> openAdminLogin(WidgetTester tester) async {
   await tapAndSettle(tester, find.byType(EduNestLogo));
   await tapAndSettle(tester, find.text('Admin Login'));
+}
+
+Future<void> openSettings(WidgetTester tester) async {
+  await tapAndSettle(tester, find.byType(EduNestLogo));
+  await tapAndSettle(tester, find.text('Settings'));
 }
 
 Future<void> submitLogin(WidgetTester tester, String password) async {

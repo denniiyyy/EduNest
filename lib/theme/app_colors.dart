@@ -34,6 +34,7 @@ class AppColors {
   final Color successTint;
   final Color warningText;
   final Color warningTint;
+  final Color message; // plain snackbars
 
   const AppColors({
     required this.primary,
@@ -60,6 +61,7 @@ class AppColors {
     required this.successTint,
     required this.warningText,
     required this.warningTint,
+    required this.message,
   });
 
   static const light = AppColors(
@@ -87,6 +89,7 @@ class AppColors {
     successTint: Color(0xFFEDF7F0),
     warningText: Color(0xFF7A5200),
     warningTint: Color(0xFFFFF8E6),
+    message: Color(0xFF2D322C),
   );
 
   static const dark = AppColors(
@@ -114,6 +117,7 @@ class AppColors {
     successTint: Color(0xFF1A2E20),
     warningText: Color(0xFFF0C674),
     warningTint: Color(0xFF332A14),
+    message: Color(0xFF424242),
   );
 
   static AppColors of(BuildContext context) {

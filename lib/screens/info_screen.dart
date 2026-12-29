@@ -12,6 +12,7 @@ class InfoScreen extends StatefulWidget {
   final VoidCallback onStartCalculator;
   final VoidCallback onOpenAdmin;
   final VoidCallback onLogout;
+  final VoidCallback onOpenSettings;
 
   const InfoScreen({
     super.key,
@@ -20,6 +21,7 @@ class InfoScreen extends StatefulWidget {
     required this.onStartCalculator,
     required this.onOpenAdmin,
     required this.onLogout,
+    required this.onOpenSettings,
   });
 
   @override
@@ -82,6 +84,7 @@ class _InfoScreenState extends State<InfoScreen> {
       style: TextButton.styleFrom(
         foregroundColor: AppColors.of(context).accent,
         minimumSize: const Size(48, 48),
+        alignment: Alignment.centerLeft,
       ),
     );
   }
@@ -94,19 +97,20 @@ class _InfoScreenState extends State<InfoScreen> {
         color: AppColors.of(context).card,
         border: Border(bottom: BorderSide(color: AppColors.of(context).border, width: 1.5)),
       ),
-      child: Wrap(
-        children: widget.isAdminLoggedIn
-            ? [
-                _buildTopBarItem(
-                  Icons.admin_panel_settings,
-                  'Admin Dashboard',
-                  widget.onOpenAdmin,
-                ),
-                _buildTopBarItem(Icons.logout, 'Logout', widget.onLogout),
-              ]
-            : [
-                _buildTopBarItem(Icons.login, 'Admin Login', widget.onOpenAdmin),
-              ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (widget.isAdminLoggedIn) ...[
+            _buildTopBarItem(
+              Icons.admin_panel_settings,
+              'Admin Dashboard',
+              widget.onOpenAdmin,
+            ),
+            _buildTopBarItem(Icons.logout, 'Logout', widget.onLogout),
+          ] else
+            _buildTopBarItem(Icons.login, 'Admin Login', widget.onOpenAdmin),
+          _buildTopBarItem(Icons.settings, 'Settings', widget.onOpenSettings),
+        ],
       ),
     );
   }
